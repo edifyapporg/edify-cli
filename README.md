@@ -125,6 +125,21 @@ $ edify talks list --purpose missionary --from 2026-01-01
 
 Needs a bishopric or clerk role, the same roles that see the Talks page in Edify.
 
+### Making changes: talks
+
+These commands change your unit's meetings. **Each one only shows a preview unless you add `--commit`**: what would change, then the meeting as it would look. Run the same command again with `--commit` to save it. They need a token with read and write access, created in Edify under **Settings > API Tokens**. A read-only token is refused with a message saying so.
+
+```sh
+$ edify talks add --meeting 2026-12-13 --speaker "Smith, Jane" --topic "Gratitude"
+$ edify talks update --meeting 2026-12-13 --position 2 --speaker "Jones, Sam" --new-speaker "Lee, Ann"
+$ edify talks remove --meeting 2026-12-13 --position 2 --speaker "Lee, Ann" --commit
+```
+
+- **`talks add`** puts the speaker at the end of the program. The preview warns when the name matches no member, or several. Talks need a bishopric role.
+- **`talks update`** and **`talks remove`** name a talk by `--position` and the speaker now there (`--speaker`), as `edify meetings show` lists them. If someone else is in that position now, nothing changes and the error shows who is. `update` changes only the options given, and `--topic ""` empties a topic.
+
+The meeting must exist before talks can be added; create it in Edify. Every write command takes `--json`.
+
 ### Other commands
 
 - `edify status`, `edify logout` (see [Log in](#log-in))
@@ -134,6 +149,7 @@ Needs a bishopric or clerk role, the same roles that see the Talks page in Edify
 ## For scripts and coding agents
 
 - Every data command takes `--json`, which prints the API's response unchanged.
+- Write commands send `dry_run: true` unless given `--commit`, so a script or agent can show the preview and commit only after a person confirms. Repeating a committed command is safe: it changes nothing, or for `talks remove`, it's refused because the speaker named is no longer in that position.
 - `EDIFY_TOKEN` (and `EDIFY_URL`, if not the production server) override the saved login, so a script can run without `edify login`.
 - Errors go to stderr with exit status 1. The message is the API's own, for example `months must be a whole number from 1 to 120.`
 

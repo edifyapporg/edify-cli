@@ -9,13 +9,22 @@ module Edify
   # logic: what a command shows is exactly what the API returned.
   class Client
     class Error < StandardError
-      attr_reader :code
+      attr_reader :code, :details
 
-      def initialize(message, code:)
+      # @param details [Hash] anything else the API's error carried, such as the talk now in a position for a conflict
+      def initialize(message, code:, details: {})
         super(message)
         @code = code
+        @details = details
       end
     end
+
+    WRITE_METHODS = {
+      post: Net::HTTP::Post,
+      put: Net::HTTP::Put,
+      patch: Net::HTTP::Patch,
+      delete: Net::HTTP::Delete,
+    }.freeze
 
     # Plain HTTP would send the token in the clear, so it is allowed only to the local machine.
     LOCAL_HOSTS = %w[localhost 127.0.0.1 ::1 [::1]].freeze
@@ -36,7 +45,20 @@ module Edify
       uri = URI("#{base_url}/api/v1/#{path}")
       query = params.compact
       uri.query = URI.encode_www_form(query) unless query.empty?
-      handle(perform(uri))
+      handle(perform(Net::HTTP::Get.new(uri)))
+    end
+
+    # Sends a write as JSON. The body keeps nil values, since a JSON null can mean "remove" (a song type, for one).
+    # @param method [Symbol] :post, :put, :patch or :delete
+    # @param path [String] relative to /api/v1, e.g. "meetings/2026-11-08/talks"
+    # @param body [Hash]
+    # @return [Hash] the parsed JSON body of a successful response
+    # @raise [Error] for an error response or a network failure
+    def write(method, path, body)
+      request = WRITE_METHODS.fetch(method).new(URI("#{base_url}/api/v1/#{path}"))
+      request["Content-Type"] = "application/json"
+      request.body = body.to_json
+      handle(perform(request))
     end
 
     private
@@ -54,8 +76,8 @@ module Edify
       raise Error.new("#{base_url} is not a valid Edify URL.", code: "invalid_url")
     end
 
-    def perform(uri)
-      request = Net::HTTP::Get.new(uri)
+    def perform(request)
+      uri = request.uri
       request["Authorization"] = "Bearer #{token}"
       request["Accept"] = "application/json"
       request["User-Agent"] = "edify-cli/#{VERSION}"
@@ -72,7 +94,9 @@ module Edify
       return body if response.is_a?(Net::HTTPSuccess) && body
 
       error = body.is_a?(Hash) ? body["error"] : nil
-      raise Error.new(error["message"], code: error["code"]) if error.is_a?(Hash) && error["message"]
+      if error.is_a?(Hash) && error["message"]
+        raise Error.new(error["message"], code: error["code"], details: error.except("code", "message"))
+      end
 
       raise Error.new("Edify answered HTTP #{response.code} without an API error. Is #{base_url} an Edify server?",
                       code: "http_#{response.code}")

@@ -1,0 +1,89 @@
+module Edify
+  module Commands
+    # Shared by the commands that change something. Every write sends dry_run, so Edify only previews it, unless
+    # --commit is given; either way the command prints the changes and the meeting as it would be, or now is.
+    module Writes
+      include Helpers
+      include MeetingDisplay
+
+      # The options every write command takes: `option :commit, **COMMIT_OPTION`.
+      COMMIT_OPTION = { type: :boolean, default: false,
+                        desc: "Save the change; without it, only show a preview" }.freeze
+      JSON_OPTION = { type: :boolean, default: false, desc: "Print the API's JSON instead of the summary" }.freeze
+      READ_ONLY = "This API token can only read, so it can't change anything. Create a token with read and write " \
+                  "access in Edify under Settings > API Tokens, then run `edify login` with it.".freeze
+      MEMBER_MATCH_NOTES = {
+        "none" => "no member has this name",
+        "several" => "several members have this name",
+      }.freeze
+
+      private
+
+      # @param method [Symbol] :post, :put, :patch or :delete
+      # @param body [Hash] the write's parameters; dry_run is added
+      # @param messages [Hash{String => String}] messages to show instead of the API's own, by error code
+      # @return [Hash] the API's response body
+      def api_write(method, path, body, messages: {})
+        client.write(method, path, body.merge(dry_run: !options[:commit]))
+      rescue Client::Error => e
+        raise Thor::Error, write_error_message(e, messages)
+      end
+
+      def write_error_message(error, messages)
+        return READ_ONLY if error.code == "insufficient_scope"
+
+        message = error_message(error, messages)
+        talk = error.details["talk"]
+        talk ? "#{message}\nNow in position #{talk['position']}: #{talk_line(talk)}" : message
+      end
+
+      # @param body [Hash] the API's answer to a write: dry_run, changes and meeting
+      def print_write(body)
+        return print_json(body) if options[:json]
+
+        changes = body.fetch("changes")
+        if changes.empty?
+          say "Nothing to change: the meeting is already that way."
+        else
+          say(body["dry_run"] ? "Preview (nothing saved yet):" : "Saved:")
+          changes.each { say "  #{change_line(it)}" }
+        end
+        say ""
+        print_meeting(body.fetch("meeting"))
+        say "\nRun the same command with --commit to save." if body["dry_run"] && changes.any?
+      end
+
+      def change_line(change)
+        record = change["record"]
+        before = describe(record, change["before"])
+        after = describe(record, change["after"])
+        line = case change["action"]
+               when "update" then "Change #{record}: #{before} -> #{after}"
+               when "create" then "Add #{record}: #{after}"
+               else "Remove #{record}: #{before}"
+               end
+        note = MEMBER_MATCH_NOTES[change["member_match"]]
+        note ? "#{line} (#{note})" : line
+      end
+
+      def describe(record, fields)
+        return if fields.nil?
+
+        case record
+        when "talk" then "#{fields['position']}. #{talk_line(fields)}"
+        when "song" then song_line(fields)
+        when "meeting"
+          "#{fields['date']} #{humanize(fields['meeting_type'])}, scheduler #{fields['scheduler'] || 'unassigned'}"
+        else fields.to_json
+        end
+      end
+
+      # A position must be a whole number from 1, checked before any request.
+      def check_position!(position)
+        return if position.is_a?(Integer) && position.positive?
+
+        raise Thor::Error, "--position must be a whole number from 1."
+      end
+    end
+  end
+end

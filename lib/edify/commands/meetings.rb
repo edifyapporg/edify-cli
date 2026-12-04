@@ -2,15 +2,7 @@ module Edify
   module Commands
     class Meetings < Thor
       include Helpers
-
-      CONTRIBUTOR_LABELS = {
-        "presider" => "Presiding",
-        "conductor" => "Conducting",
-        "chorister" => "Chorister",
-        "organist" => "Organist",
-        "opening_prayer" => "Opening prayer",
-        "closing_prayer" => "Closing prayer",
-      }.freeze
+      include MeetingDisplay
 
       def self.exit_on_failure?
         true
@@ -41,8 +33,8 @@ module Edify
 
       desc "show DATE", "Show one meeting: who takes part, its talks and its songs"
       long_desc <<~DESC
-        Shows your unit's meeting on DATE (YYYY-MM-DD): its type, who presides, conducts, leads the music and prays,
-        its talks in order and its songs in program order.
+        Shows your unit's meeting on DATE (YYYY-MM-DD): its type and scheduler, who presides, conducts, leads the music
+        and prays, its talks in order and its songs in program order.
       DESC
       option :json, type: :boolean, default: false, desc: "Print the API's JSON instead of the summary"
       def show(date)
@@ -51,31 +43,7 @@ module Edify
         body = api_get("meetings/#{date}", messages: { "not_found" => "No meeting on #{date}." })
         return print_json(body) if options[:json]
 
-        say "#{body['date']}  #{humanize(body['meeting_type'])}"
-        say_section("Program", contributor_lines(body["contributors"]))
-        say_section("Talks", body["talks"].map { |t| talk_line(t) })
-        say_section("Songs", body["songs"].map { |s| "#{humanize(s['song_type'])}: #{s['title']}" })
-      end
-
-      private
-
-      def contributor_lines(contributors)
-        CONTRIBUTOR_LABELS.filter_map { |key, label| "#{label}: #{contributors[key]}" if contributors[key] }
-      end
-
-      def talk_line(talk)
-        details = [talk["purpose"], talk["topic"] && "\"#{talk['topic']}\""].compact
-        [talk["speaker"], *details].join(" - ")
-      end
-
-      def say_section(title, lines)
-        say ""
-        say "#{title}:"
-        say(lines.empty? ? "  (none)" : lines.map { |line| "  #{line}" }.join("\n"))
-      end
-
-      def humanize(value)
-        value.to_s.tr("_", " ").capitalize
+        print_meeting(body)
       end
     end
   end

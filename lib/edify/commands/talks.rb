@@ -1,10 +1,11 @@
 module Edify
   module Commands
     class Talks < Thor
-      include Helpers
+      include Writes
 
       FORBIDDEN = "Listing talks needs a bishopric or clerk role in Edify, " \
                   "the same roles that see the Talks page.".freeze
+      WRITE_FORBIDDEN = "Changing talks needs a bishopric role in Edify.".freeze
       # Long topics are cut short in the table; --json always has the whole topic.
       TOPIC_WIDTH = 50
 
@@ -39,7 +40,82 @@ module Edify
         say Table.render(%w[DATE SPEAKER PURPOSE TOPIC], rows)
       end
 
+      desc "add", "Add a speaker to the end of a meeting's program (shows a preview unless --commit)"
+      long_desc <<~DESC
+        Adds a talk to the end of the program of your unit's meeting on --meeting (YYYY-MM-DD). The meeting must already
+        exist; create it with `edify meetings create`. Adding a speaker who is already on the meeting changes nothing.
+        The preview says when the name matches no member, or several.
+
+        Without --commit, nothing is saved: the command shows what would change.
+      DESC
+      option :meeting, required: true, desc: "The meeting's date, YYYY-MM-DD"
+      option :speaker, required: true, desc: 'The speaker\'s name, as "Last, First"'
+      option :topic, desc: "The talk's topic"
+      option :purpose, desc: "Why this speaker, if notable, e.g. Youth Speaker"
+      option :commit, **COMMIT_OPTION
+      option :json, **JSON_OPTION
+      def add
+        check_date!(:meeting, options[:meeting])
+
+        talk = { speaker: options[:speaker], topic: options[:topic], purpose: options[:purpose] }.compact
+        print_write(talk_write(:post, "meetings/#{options[:meeting]}/talks", talk))
+      end
+
+      desc "update", "Change a talk's speaker, topic or purpose (shows a preview unless --commit)"
+      long_desc <<~DESC
+        Changes the talk in --position of the meeting on --meeting. --speaker must name the speaker now in that
+        position, as `edify meetings show` lists it, so a stale view never changes the wrong talk; if someone else is
+        there now, nothing changes and the command shows who is. Only the fields given change: --new-speaker replaces
+        the speaker, and --topic or --purpose replace those (--topic "" empties the topic).
+
+        Without --commit, nothing is saved: the command shows what would change.
+      DESC
+      option :meeting, required: true, desc: "The meeting's date, YYYY-MM-DD"
+      option :position, required: true, type: :numeric, desc: "The talk's place in the program, from 1"
+      option :speaker, required: true, desc: "The speaker now in that position"
+      option :new_speaker, desc: "A replacement speaker"
+      option :topic, desc: 'A new topic ("" to empty it)'
+      option :purpose, desc: 'A new purpose ("" to empty it)'
+      option :commit, **COMMIT_OPTION
+      option :json, **JSON_OPTION
+      def update
+        check_date!(:meeting, options[:meeting])
+        check_position!(options[:position])
+        fields = options.slice("new_speaker", "topic", "purpose")
+        raise Thor::Error, "Give --new-speaker, --topic or --purpose to change." if fields.empty?
+
+        print_write(talk_write(:patch, talk_path, { speaker: options[:speaker], **fields.transform_keys(&:to_sym) }))
+      end
+
+      desc "remove", "Delete a talk from a meeting's program (shows a preview unless --commit)"
+      long_desc <<~DESC
+        Deletes the talk in --position of the meeting on --meeting; the talks after it move up one place. --speaker
+        must name the speaker now in that position, so a stale view never deletes the wrong talk, and repeating the
+        command never deletes a second one.
+
+        Without --commit, nothing is deleted: the command shows what would change.
+      DESC
+      option :meeting, required: true, desc: "The meeting's date, YYYY-MM-DD"
+      option :position, required: true, type: :numeric, desc: "The talk's place in the program, from 1"
+      option :speaker, required: true, desc: "The speaker now in that position"
+      option :commit, **COMMIT_OPTION
+      option :json, **JSON_OPTION
+      def remove
+        check_date!(:meeting, options[:meeting])
+        check_position!(options[:position])
+
+        print_write(talk_write(:delete, talk_path, { speaker: options[:speaker] }))
+      end
+
       private
+
+      def talk_path
+        "meetings/#{options[:meeting]}/talks/#{options[:position]}"
+      end
+
+      def talk_write(method, path, body)
+        api_write(method, path, body, messages: { "forbidden" => WRITE_FORBIDDEN })
+      end
 
       def shorten(text)
         return text if text.nil? || text.length <= TOPIC_WIDTH

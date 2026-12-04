@@ -38,6 +38,31 @@ RSpec.describe Edify::Client do
     end
   end
 
+  describe "#write" do
+    let(:talks) { "https://edify.example.org/api/v1/meetings/2026-12-06/talks/2" }
+
+    it "sends the body as JSON, keeping nulls, with the token" do
+      stub_request(:patch, talks)
+        .with(body: '{"topic":null,"dry_run":true}',
+              headers: { "Authorization" => "Bearer edify_secret", "Content-Type" => "application/json" })
+        .to_return(status: 200, body: '{"dry_run":true,"changes":[]}')
+
+      expect(client.write(:patch, "meetings/2026-12-06/talks/2", { topic: nil, dry_run: true }))
+        .to eq("dry_run" => true, "changes" => [])
+    end
+
+    it "keeps the details an API error carries" do
+      stub_request(:delete, talks).to_return(
+        status: 409, body: '{"error":{"code":"conflict","message":"Stale.","talk":{"position":2}}}'
+      )
+
+      expect { client.write(:delete, "meetings/2026-12-06/talks/2", {}) }.to raise_error(
+        an_instance_of(described_class::Error).and(having_attributes(code: "conflict",
+                                                                     details: { "talk" => { "position" => 2 } }))
+      )
+    end
+  end
+
   describe "the server URL" do
     it "allows plain http only for the local machine" do
       expect { described_class.new(url: "http://localhost:3000", token: "t") }.not_to raise_error
