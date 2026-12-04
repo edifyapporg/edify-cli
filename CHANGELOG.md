@@ -4,6 +4,19 @@ All notable changes to edify-cli are recorded here. The format follows [Keep a C
 
 ## [Unreleased]
 
+### Added
+
+- Commands that change meetings, each showing a preview unless given `--commit` (#22):
+  - `edify talks add --meeting DATE --speaker NAME [--topic T] [--purpose P]`
+  - `edify talks update --meeting DATE --position N --speaker NAME [--new-speaker NAME] [--topic T] [--purpose P]`
+  - `edify talks remove --meeting DATE --position N --speaker NAME`
+
+  They need a token with read and write access. A read-only token is refused with a message saying how to create one. If the talk in a position has changed since you looked, the error shows the talk there now.
+
+### Changed
+
+- `edify meetings show` lists the meeting's scheduler.
+
 ## [0.4.0] - 2026-11-23
 
 ### Added
