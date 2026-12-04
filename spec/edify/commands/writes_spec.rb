@@ -181,4 +181,74 @@ RSpec.describe Edify::Commands::Writes do
       end
     end
   end
+
+  describe "songs set" do
+    it "sends each type given: one value, several, or null for none" do
+      stub_request(:put, "#{api}/meetings/2026-12-06/songs").to_return(answer(dry_run: true, changes: []))
+
+      _out, _err, status = run_cli("songs", "set", "--meeting", "2026-12-06", "--opening", "2",
+                                   "--prelude", "1001", "Air on the G String", "--musical-number", "none")
+
+      expect(status).to eq(0)
+      expect(sent(:put, "meetings/2026-12-06/songs",
+                  { songs: { prelude: ["1001", "Air on the G String"], opening_hymn: "2", musical_number: nil },
+                    dry_run: true })).to have_been_made
+    end
+
+    it "prints song changes" do
+      changes = [{ action: "create", record: "song", before: nil,
+                   after: { song_type: "opening_hymn", title: "The Spirit of God #2" } }]
+      stub_request(:put, "#{api}/meetings/2026-12-06/songs").to_return(answer(dry_run: false, changes: changes))
+
+      out, _err, _status = run_cli("songs", "set", "--meeting", "2026-12-06", "--opening", "2", "--commit")
+
+      expect(out).to start_with("Saved:\n  Add song: Opening hymn: The Spirit of God #2\n")
+    end
+
+    it "asks for at least one song type" do
+      _out, err, status = run_cli("songs", "set", "--meeting", "2026-12-06")
+
+      expect(status).to eq(1)
+      expect(err.strip).to eq("Give at least one song type, such as --opening 2.")
+    end
+
+    it "refuses none mixed with songs" do
+      _out, err, _status = run_cli("songs", "set", "--meeting", "2026-12-06", "--prelude", "none", "1001")
+      expect(err.strip).to eq('--prelude takes "none" on its own, to remove that type\'s songs.')
+    end
+  end
+
+  describe "meetings create" do
+    it "sends the date, type and scheduler as a dry run" do
+      change = { action: "create", record: "meeting", before: nil,
+                 after: { date: "2026-12-06", meeting_type: "testimony_meeting", scheduler: nil } }
+      stub_request(:post, "#{api}/meetings").to_return(answer(dry_run: true, changes: [change]))
+
+      out, _err, status = run_cli("meetings", "create", "2026-12-06", "--type", "testimony_meeting",
+                                  "--scheduler", "unassigned")
+
+      expect(status).to eq(0)
+      expect(sent(:post, "meetings", { date: "2026-12-06", meeting_type: "testimony_meeting",
+                                       scheduler: "unassigned", dry_run: true })).to have_been_made
+      expect(out).to start_with("Preview (nothing saved yet):\n  Add meeting: 2026-12-06 Testimony meeting, " \
+                                "scheduler unassigned\n")
+    end
+
+    it "leaves the scheduler out when not given, so Edify's default applies" do
+      stub_request(:post, "#{api}/meetings").to_return(answer(dry_run: true, changes: []))
+
+      run_cli("meetings", "create", "2026-12-06", "--type", "sacrament_meeting")
+
+      expect(sent(:post, "meetings", { date: "2026-12-06", meeting_type: "sacrament_meeting",
+                                       dry_run: true })).to have_been_made
+    end
+
+    it "requires the meeting type" do
+      _out, err, status = run_cli("meetings", "create", "2026-12-06")
+
+      expect(status).to eq(1)
+      expect(err).to include("--type")
+      expect(a_request(:post, /meetings/)).not_to have_been_made
+    end
+  end
 end

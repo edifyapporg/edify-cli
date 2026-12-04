@@ -1,8 +1,13 @@
 module Edify
   module Commands
     class Meetings < Thor
-      include Helpers
-      include MeetingDisplay
+      include Writes
+
+      MEETING_TYPES = %w[
+        sacrament_meeting testimony_meeting ward_conference stake_conference general_conference primary_program
+        musical_testimony
+      ].freeze
+      CREATE_FORBIDDEN = "Creating meetings needs a bishopric or music role in Edify.".freeze
 
       def self.exit_on_failure?
         true
@@ -44,6 +49,27 @@ module Edify
         return print_json(body) if options[:json]
 
         print_meeting(body)
+      end
+
+      desc "create DATE", "Create a meeting (shows a preview unless --commit)"
+      long_desc <<~DESC
+        Creates your unit's meeting on DATE (YYYY-MM-DD), so its speakers and songs can be planned. --type is required:
+        there is no default, so a fast Sunday or a conference is never made a sacrament meeting by mistake. --scheduler
+        is the bishopric member who finds the speakers: "me", "unassigned", or a bishopric member's name; left out, it
+        is you if you're in the bishopric, otherwise unassigned. A date that already has a meeting is refused.
+
+        Without --commit, nothing is saved: the command shows what would be created.
+      DESC
+      option :type, required: true, enum: MEETING_TYPES, desc: "The kind of meeting"
+      option :scheduler, desc: 'Who finds the speakers: "me", "unassigned" or a bishopric member\'s name'
+      option :commit, **COMMIT_OPTION
+      option :json, **JSON_OPTION
+      def create(date)
+        check_date!(:date, date)
+
+        meeting = { date: date, meeting_type: options[:type], scheduler: options[:scheduler] }.compact
+        body = api_write(:post, "meetings", meeting, messages: { "forbidden" => CREATE_FORBIDDEN })
+        print_write(body)
       end
     end
   end
