@@ -125,20 +125,28 @@ $ edify talks list --purpose missionary --from 2026-01-01
 
 Needs a bishopric or clerk role, the same roles that see the Talks page in Edify.
 
-### Making changes: talks
+### Making changes: meetings, talks and songs
 
 These commands change your unit's meetings. **Each one only shows a preview unless you add `--commit`**: what would change, then the meeting as it would look. Run the same command again with `--commit` to save it. They need a token with read and write access, created in Edify under **Settings > API Tokens**. A read-only token is refused with a message saying so.
 
 ```sh
+$ edify meetings create 2026-12-06 --type testimony_meeting
 $ edify talks add --meeting 2026-12-13 --speaker "Smith, Jane" --topic "Gratitude"
 $ edify talks update --meeting 2026-12-13 --position 2 --speaker "Jones, Sam" --new-speaker "Lee, Ann"
 $ edify talks remove --meeting 2026-12-13 --position 2 --speaker "Lee, Ann" --commit
+$ edify songs set --meeting 2026-12-13 --opening 2 --sacrament 169 --closing "Called to Serve"
+$ edify songs set --meeting 2026-12-13 --prelude 1001 "Air on the G String" --musical-number none
 ```
 
+- **`meetings create DATE --type TYPE`** requires the type: `sacrament_meeting`, `testimony_meeting`, `ward_conference`, `stake_conference`, `general_conference`, `primary_program` or `musical_testimony`. `--scheduler` is the bishopric member who finds the speakers: `me`, `unassigned`, or a bishopric member's name. Left out, it's you if you're in the bishopric, otherwise unassigned. Needs a bishopric or music role.
 - **`talks add`** puts the speaker at the end of the program. The preview warns when the name matches no member, or several. Talks need a bishopric role.
 - **`talks update`** and **`talks remove`** name a talk by `--position` and the speaker now there (`--speaker`), as `edify meetings show` lists them. If someone else is in that position now, nothing changes and the error shows who is. `update` changes only the options given, and `--topic ""` empties a topic.
+- **`songs set`** takes `--prelude`, `--opening`, `--sacrament`, `--congregational`, `--musical-number`, `--closing` and `--postlude`.
+  - Each option takes a hymn number, a title (for songs that aren't hymns), several of either in program order, or `none` to remove that type's songs.
+  - A value replaces every song of its type, and types not given stay as they are.
+  - Needs a bishopric or music role.
 
-The meeting must exist before talks can be added; create it in Edify. Every write command takes `--json`.
+The meeting must exist before talks or songs can be added; create it with `edify meetings create`. Every write command takes `--json`.
 
 ### Other commands
 
