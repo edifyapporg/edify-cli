@@ -106,7 +106,7 @@ RSpec.describe Edify::Commands::Writes do
 
       _out, err, _status = run_cli(*args)
 
-      expect(err.strip).to eq("Changing talks needs a bishopric role in Edify.")
+      expect(err.strip).to eq("Changing talks needs a bishopric or clerk role in Edify.")
     end
   end
 
@@ -241,6 +241,16 @@ RSpec.describe Edify::Commands::Writes do
 
       expect(sent(:post, "meetings", { date: "2026-12-06", meeting_type: "sacrament_meeting",
                                        dry_run: true })).to have_been_made
+    end
+
+    it "explains a role that can't create meetings" do
+      stub_request(:post, "#{api}/meetings").to_return(
+        status: 403, body: { error: { code: "forbidden", message: "Your role does not have access to this." } }.to_json
+      )
+
+      _out, err, _status = run_cli("meetings", "create", "2026-12-06", "--type", "sacrament_meeting")
+
+      expect(err.strip).to eq("Creating meetings needs a bishopric, clerk or music role in Edify.")
     end
 
     it "requires the meeting type" do

@@ -4,6 +4,10 @@ All notable changes to edify-cli are recorded here. The format follows [Keep a C
 
 ## [Unreleased]
 
+### Changed
+
+- Messages and the README say that clerks can create meetings and change talks, as Edify now allows (#27).
+
 ## [0.5.0] - 2026-12-04
 
 ### Added
