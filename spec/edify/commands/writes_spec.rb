@@ -280,4 +280,74 @@ RSpec.describe Edify::Commands::Writes do
       expect(a_request(:post, /meetings/)).not_to have_been_made
     end
   end
+
+  describe "meetings delete" do
+    let(:deleted) do
+      [{ action: "destroy", record: "meeting", after: nil,
+         before: { date: "2026-12-06", meeting_type: "sacrament_meeting", scheduler: "Bishop Young" } },
+       { action: "destroy", record: "song", after: nil,
+         before: { song_type: "opening_hymn", title: "The Spirit of God #2" } }]
+    end
+
+    def deletion(dry_run:)
+      { status: 200, body: { dry_run: dry_run, changes: deleted, meeting: nil }.to_json }
+    end
+
+    it "sends a dry run and lists the meeting and songs that would be deleted, with no program after" do
+      stub_request(:delete, "#{api}/meetings/2026-12-06").to_return(deletion(dry_run: true))
+
+      out, _err, status = run_cli("meetings", "delete", "2026-12-06")
+
+      expect(status).to eq(0)
+      expect(sent(:delete, "meetings/2026-12-06", { dry_run: true })).to have_been_made
+      expect(out).to eq(<<~OUT)
+        Preview (nothing saved yet):
+          Remove meeting: 2026-12-06 Sacrament meeting, scheduler Bishop Young
+          Remove song: Opening hymn: The Spirit of God #2
+
+        Run the same command with --commit to save.
+      OUT
+    end
+
+    it "deletes with --commit" do
+      stub_request(:delete, "#{api}/meetings/2026-12-06").to_return(deletion(dry_run: false))
+
+      out, _err, status = run_cli("meetings", "delete", "2026-12-06", "--commit")
+
+      expect(status).to eq(0)
+      expect(sent(:delete, "meetings/2026-12-06", { dry_run: false })).to have_been_made
+      expect(out).to start_with("Saved:\n  Remove meeting: 2026-12-06")
+      expect(out).not_to include("--commit")
+    end
+
+    it "shows Edify's refusal of a meeting with talks" do
+      message = "The meeting on 2026-12-06 has 2 talks, so it can't be deleted. Remove its talks first, then delete " \
+                "the meeting."
+      stub_request(:delete, "#{api}/meetings/2026-12-06").to_return(
+        status: 422, body: { error: { code: "invalid_request", message: message } }.to_json
+      )
+
+      _out, err, status = run_cli("meetings", "delete", "2026-12-06")
+
+      expect([err.strip, status]).to eq([message, 1])
+    end
+
+    it "explains a role that can't delete meetings" do
+      stub_request(:delete, "#{api}/meetings/2026-12-06").to_return(
+        status: 403, body: { error: { code: "forbidden", message: "Your role does not have access to this." } }.to_json
+      )
+
+      _out, err, _status = run_cli("meetings", "delete", "2026-12-06")
+
+      expect(err.strip).to eq("Deleting meetings needs a bishopric or clerk role in Edify.")
+    end
+
+    it "checks the date before any request" do
+      _out, err, status = run_cli("meetings", "delete", "next-sunday")
+
+      expect(status).to eq(1)
+      expect(err.strip).to eq("DATE must be a date written as YYYY-MM-DD.")
+      expect(a_request(:delete, /meetings/)).not_to have_been_made
+    end
+  end
 end

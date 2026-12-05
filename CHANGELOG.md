@@ -8,6 +8,7 @@ All notable changes to edify-cli are recorded here. The format follows [Keep a C
 
 - `edify hymns search [WORDS...]` looks up hymns by number or title, or lists the hymnbook (#26).
 - The `songs set` preview notes a title that matches no hymn, or several (#26).
+- `edify meetings delete DATE` deletes a meeting and its songs, showing a preview unless given `--commit`. A meeting with talks can't be deleted (#31).
 
 ### Changed
 
