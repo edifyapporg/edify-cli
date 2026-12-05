@@ -79,22 +79,22 @@ module Edify
       say VERSION
     end
 
-    desc "speakers SUBCOMMAND", "Questions about speakers"
+    desc "speakers SUBCOMMAND", "Find members who have not spoken recently"
     subcommand "speakers", Commands::Speakers
 
-    desc "songs SUBCOMMAND", "Questions about songs"
+    desc "songs SUBCOMMAND", "See recent hymns, and set a meeting's songs"
     subcommand "songs", Commands::Songs
 
     desc "hymns SUBCOMMAND", "Look up hymns in the hymnbook"
     subcommand "hymns", Commands::Hymns
 
-    desc "meetings SUBCOMMAND", "Questions about meetings"
+    desc "meetings SUBCOMMAND", "List, show, create and delete meetings"
     subcommand "meetings", Commands::Meetings
 
     desc "members SUBCOMMAND", "Find members"
     subcommand "members", Commands::Members
 
-    desc "talks SUBCOMMAND", "Questions about talks"
+    desc "talks SUBCOMMAND", "List, add, change and remove talks"
     subcommand "talks", Commands::Talks
 
     URL_SOURCES = { env: "from EDIFY_URL", saved: "from the saved login", default: "the default" }.freeze
