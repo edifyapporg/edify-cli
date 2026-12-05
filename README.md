@@ -2,7 +2,7 @@
 
 A command-line client for the [Edify](https://github.com/edifyapporg/edify) API, for ward leaders, power users and coding agents.
 
-It only reads from the API and formats the answer. Who can see what, and which members are included, is decided by the Edify server.
+It reads from the API and formats the answer, and with `--commit` it makes changes to meetings, talks and songs. Who can see or change what, and which members are included, is decided by the Edify server.
 
 ## Install
 
@@ -172,7 +172,7 @@ The meeting must exist before talks or songs can be added; create it with `edify
 ## For scripts and coding agents
 
 - Every data command takes `--json`, which prints the API's response unchanged.
-- Write commands send `dry_run: true` unless given `--commit`, so a script or agent can show the preview and commit only after a person confirms. Repeating a committed command is safe: it changes nothing, or for `talks remove`, it's refused because the speaker named is no longer in that position.
+- Write commands send `dry_run: true` unless given `--commit`, so a script or agent can show the preview and commit only after a person confirms. Repeating a committed command is safe: it changes nothing, or it's refused. `meetings create` is refused because the date has a meeting now, `meetings delete` because it doesn't, and `talks remove` because the speaker named is no longer in that position.
 - `EDIFY_TOKEN` (and `EDIFY_URL`, if not the production server) override the saved login, so a script can run without `edify login`.
 - Errors go to stderr with exit status 1. The message is the API's own, for example `months must be a whole number from 1 to 120.`
 
@@ -180,7 +180,7 @@ The meeting must exist before talks or songs can be added; create it with `edify
 
 - The token is sent only as an `Authorization: Bearer` header, and only over HTTPS. Plain `http://` is allowed just for `localhost`, for development.
 - The saved config file is created with mode `0600` in a `0700` directory.
-- Tokens are read-only, and Edify never returns member notes, phone numbers, email addresses, ages or birthdates through the API.
+- A token can only read unless it was created with read and write access, and Edify never returns member notes, phone numbers, email addresses, ages or birthdates through the API.
 
 ## Development
 

@@ -15,7 +15,7 @@ require_relative "commands/speakers"
 require_relative "commands/talks"
 
 module Edify
-  # The `edify` command. Every command reads from the Edify API with a personal access token, created in Edify under
+  # The `edify` command. Every command calls the Edify API with a personal access token, created in Edify under
   # Settings > API Tokens, and only formats what the API returns.
   class CLI < Thor
     include Commands::Helpers
