@@ -5,7 +5,7 @@ module Edify
 
       FORBIDDEN = "Listing talks needs a bishopric or clerk role in Edify, " \
                   "the same roles that see the Talks page.".freeze
-      WRITE_FORBIDDEN = "Changing talks needs a bishopric role in Edify.".freeze
+      WRITE_FORBIDDEN = "Changing talks needs a bishopric or clerk role in Edify.".freeze
       # Long topics are cut short in the table; --json always has the whole topic.
       TOPIC_WIDTH = 50
 

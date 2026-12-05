@@ -7,7 +7,7 @@ module Edify
         sacrament_meeting testimony_meeting ward_conference stake_conference general_conference primary_program
         musical_testimony
       ].freeze
-      CREATE_FORBIDDEN = "Creating meetings needs a bishopric or music role in Edify.".freeze
+      CREATE_FORBIDDEN = "Creating meetings needs a bishopric, clerk or music role in Edify.".freeze
 
       def self.exit_on_failure?
         true
