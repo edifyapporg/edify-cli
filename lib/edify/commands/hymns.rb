@@ -11,9 +11,9 @@ module Edify
       long_desc <<~DESC
         Looks up hymns in the hymnbook, in number order. A hymn number (2, or "#2" in quotes) finds that hymn. Words
         find the hymns whose title has each of them, or a word starting with it, in any order and ignoring case and
-        punctuation, so `edify hymns search firm found` finds "How Firm a Foundation". A title as Edify stores it, ending in its
-        number, finds that hymn. With no words, lists the hymnbook. Some titles have more than one number, so check
-        the number before using it in `edify songs set`.
+        punctuation, so `edify hymns search firm found` finds "How Firm a Foundation". A title as Edify stores it,
+        ending in its number, finds that hymn. With no words, lists the hymnbook; `--limit 1000` lists all of it. Some
+        titles have more than one number, so check the number before using it in `edify songs set`.
       DESC
       option :limit, type: :numeric, desc: "Most hymns to list (at least 1, default 50)"
       option :json, type: :boolean, default: false, desc: "Print the API's JSON instead of a table"

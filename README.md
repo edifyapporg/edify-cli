@@ -83,7 +83,7 @@ As Bread Is Broken #1007   1      2026-11-22  sacrament_hymn
 
 ### `edify hymns search [WORDS...]`
 
-Looks up hymns in the hymnbook, in number order. A number finds that hymn, and words find the hymns whose title has each of them, or a word starting with it, in any order and ignoring case (`firm found` works too):
+Looks up hymns in the hymnbook, in number order. A number finds that hymn, and words find the hymns whose title has each of them, or a word starting with it, in any order and ignoring case and punctuation (`firm found` works too):
 
 ```sh
 $ edify hymns search firm foundation
@@ -167,7 +167,8 @@ The meeting must exist before talks or songs can be added; create it with `edify
 
 - `edify status`, `edify logout` (see [Log in](#log-in))
 - `edify version`
-- `edify help [COMMAND]`
+- `edify help [COMMAND]` lists the commands, or a group's commands (`edify help talks`)
+- `--help` after any command shows its options and a full description, e.g. `edify hymns search --help`
 
 ## For scripts and coding agents
 
