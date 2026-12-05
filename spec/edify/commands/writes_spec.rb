@@ -205,6 +205,25 @@ RSpec.describe Edify::Commands::Writes do
       expect(out).to start_with("Saved:\n  Add song: Opening hymn: The Spirit of God #2\n")
     end
 
+    it "notes a title that matches no hymn, or several" do
+      changes = [{ action: "create", record: "song", before: nil, hymn_match: "none",
+                   after: { song_type: "closing_hymn", title: "Called to Serv" } },
+                 { action: "create", record: "song", before: nil, hymn_match: "several",
+                   after: { song_type: "opening_hymn", title: "An Angel from on High" } },
+                 { action: "create", record: "song", before: nil, hymn_match: "one",
+                   after: { song_type: "sacrament_hymn", title: "As Now We Take the Sacrament #169" } }]
+      stub_request(:put, "#{api}/meetings/2026-12-06/songs").to_return(answer(dry_run: true, changes: changes))
+
+      out, _err, _status = run_cli("songs", "set", "--meeting", "2026-12-06", "--closing", "called to serv")
+
+      expect(out).to include(
+        "  Add song: Closing hymn: Called to Serv (no hymn has this title, so it's kept as given)\n",
+        "  Add song: Opening hymn: An Angel from on High (several hymns have this title, so it's kept as given; " \
+        "give the number to choose one)\n",
+        "  Add song: Sacrament hymn: As Now We Take the Sacrament #169\n"
+      )
+    end
+
     it "asks for at least one song type" do
       _out, err, status = run_cli("songs", "set", "--meeting", "2026-12-06")
 

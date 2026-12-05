@@ -46,9 +46,13 @@ module Edify
       desc "set", "Set or remove a meeting's songs by type (shows a preview unless --commit)"
       long_desc <<~DESC
         Sets the songs of your unit's meeting on --meeting (YYYY-MM-DD), by type. Each option takes a hymn number (looked
-        up in the hymnbook), a title (stored as given, for songs that aren't hymns), several of them for several songs
-        of that type (--prelude 1001 "Air on the G String", in program order), or "none" to remove that type's songs.
-        A value replaces every song of its type; types not given stay as they are.
+        up in the hymnbook, with or without #), a title, several of them for several songs of that type (--prelude
+        1001 "Air on the G String", in program order), or "none" to remove that type's songs. For --opening,
+        --sacrament, --congregational and --closing, a hymn's whole title is stored with its number ("how firm a
+        foundation" becomes "How Firm a Foundation #85"), and the preview notes a title that matches no hymn, or
+        several. Other titles, and every title for --prelude, --musical-number and --postlude, are stored as given.
+        A value replaces every song of its type; types not given stay as they are. Find a hymn's number with
+        `edify hymns search`.
 
         Without --commit, nothing is saved: the command shows what would change.
       DESC

@@ -81,6 +81,18 @@ As Bread Is Broken #1007   1      2026-11-22  sacrament_hymn
 | `--song-type T` | Only `opening_hymn`, `sacrament_hymn`, `congregational_hymn`, `musical_number` or `closing_hymn` |
 | `--json` | Print the API's JSON instead of a table |
 
+### `edify hymns search [WORDS...]`
+
+Looks up hymns in the hymnbook, in number order. A number finds that hymn, and words find the hymns whose title contains all of them, in any order:
+
+```sh
+$ edify hymns search firm foundation
+NUMBER  TITLE
+85      How Firm a Foundation
+```
+
+With no words, it lists the hymnbook: `edify hymns search --limit 1000` lists all of it. A number may be written with `#`, quoted so the shell doesn't treat it as a comment (`"#85"`). A title as Edify stores it, such as "How Firm a Foundation #85" from `edify meetings show`, finds that hymn. Some titles have more than one number ("An Angel from on High" is 13 and 328), so check the number before using it. `--limit N` (at least 1, default 50) and `--json` work as elsewhere. Every role can search.
+
 ### `edify meetings list` and `edify meetings show DATE`
 
 `list` shows your unit's meetings and their speakers. `--from` defaults to today and `--to` to 84 days later, and the range may cover at most 366 days. `show` prints one meeting: who presides, conducts, leads the music and prays, its talks in order and its songs in program order.
@@ -142,7 +154,8 @@ $ edify songs set --meeting 2026-12-13 --prelude 1001 "Air on the G String" --mu
 - **`talks add`** puts the speaker at the end of the program. The preview warns when the name matches no member, or several. Talks need a bishopric or clerk role.
 - **`talks update`** and **`talks remove`** name a talk by `--position` and the speaker now there (`--speaker`), as `edify meetings show` lists them. If someone else is in that position now, nothing changes and the error shows who is. `update` changes only the options given, and `--topic ""` empties a topic.
 - **`songs set`** takes `--prelude`, `--opening`, `--sacrament`, `--congregational`, `--musical-number`, `--closing` and `--postlude`.
-  - Each option takes a hymn number, a title (for songs that aren't hymns), several of either in program order, or `none` to remove that type's songs.
+  - Each option takes a hymn number, a title, several of either in program order, or `none` to remove that type's songs.
+  - For `--opening`, `--sacrament`, `--congregational` and `--closing`, a hymn's whole title is stored with its number ("how firm a foundation" becomes "How Firm a Foundation #85"). The preview notes a title that matches no hymn, or several, and stores it as given. Titles for `--prelude`, `--musical-number` and `--postlude` are always stored as given.
   - A value replaces every song of its type, and types not given stay as they are.
   - Needs a bishopric or music role.
 
