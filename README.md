@@ -83,7 +83,7 @@ As Bread Is Broken #1007   1      2026-11-22  sacrament_hymn
 
 ### `edify hymns search [WORDS...]`
 
-Looks up hymns in the hymnbook, in number order. A number finds that hymn, and words find the hymns whose title contains all of them, in any order:
+Looks up hymns in the hymnbook, in number order. A number finds that hymn, and words find the hymns whose title has each of them, or a word starting with it, in any order and ignoring case (`firm found` works too):
 
 ```sh
 $ edify hymns search firm foundation
