@@ -41,7 +41,7 @@ module Edify
         talk ? "#{message}\nNow in position #{talk['position']}: #{talk_line(talk)}" : message
       end
 
-      # @param body [Hash] the API's answer to a write: dry_run, changes and meeting
+      # @param body [Hash] the API's answer to a write: dry_run, changes and meeting, which is null once deleted
       def print_write(body)
         return print_json(body) if options[:json]
 
@@ -52,8 +52,11 @@ module Edify
           say(body["dry_run"] ? "Preview (nothing saved yet):" : "Saved:")
           changes.each { say "  #{change_line(it)}" }
         end
-        say ""
-        print_meeting(body.fetch("meeting"))
+        meeting = body.fetch("meeting")
+        if meeting
+          say ""
+          print_meeting(meeting)
+        end
         say "\nRun the same command with --commit to save." if body["dry_run"] && changes.any?
       end
 

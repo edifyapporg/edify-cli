@@ -8,6 +8,7 @@ module Edify
         musical_testimony
       ].freeze
       CREATE_FORBIDDEN = "Creating meetings needs a bishopric, clerk or music role in Edify.".freeze
+      DELETE_FORBIDDEN = "Deleting meetings needs a bishopric or clerk role in Edify.".freeze
 
       def self.exit_on_failure?
         true
@@ -69,6 +70,23 @@ module Edify
 
         meeting = { date: date, meeting_type: options[:type], scheduler: options[:scheduler] }.compact
         body = api_write(:post, "meetings", meeting, messages: { "forbidden" => CREATE_FORBIDDEN })
+        print_write(body)
+      end
+
+      desc "delete DATE", "Delete a meeting and its songs (shows a preview unless --commit)"
+      long_desc <<~DESC
+        Deletes your unit's meeting on DATE (YYYY-MM-DD), with its songs and who presides, conducts and prays. A meeting
+        with talks can't be deleted: remove them first with `edify talks remove`. Running it again after a deletion is
+        refused, since there's no meeting on that date any more.
+
+        Without --commit, nothing is deleted: the command lists the meeting and each song that would go.
+      DESC
+      option :commit, **COMMIT_OPTION
+      option :json, **JSON_OPTION
+      def delete(date)
+        check_date!(:date, date)
+
+        body = api_write(:delete, "meetings/#{date}", {}, messages: { "forbidden" => DELETE_FORBIDDEN })
         print_write(body)
       end
     end
