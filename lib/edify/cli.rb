@@ -7,6 +7,7 @@ require_relative "table"
 require_relative "commands/helpers"
 require_relative "commands/meeting_display"
 require_relative "commands/writes"
+require_relative "commands/hymns"
 require_relative "commands/meetings"
 require_relative "commands/members"
 require_relative "commands/songs"
@@ -83,6 +84,9 @@ module Edify
 
     desc "songs SUBCOMMAND", "Questions about songs"
     subcommand "songs", Commands::Songs
+
+    desc "hymns SUBCOMMAND", "Look up hymns in the hymnbook"
+    subcommand "hymns", Commands::Hymns
 
     desc "meetings SUBCOMMAND", "Questions about meetings"
     subcommand "meetings", Commands::Meetings

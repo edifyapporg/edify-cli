@@ -16,6 +16,10 @@ module Edify
         "none" => "no member has this name",
         "several" => "several members have this name",
       }.freeze
+      HYMN_MATCH_NOTES = {
+        "none" => "no hymn has this title, so it's kept as given",
+        "several" => "several hymns have this title, so it's kept as given; give the number to choose one",
+      }.freeze
 
       private
 
@@ -62,7 +66,7 @@ module Edify
                when "create" then "Add #{record}: #{after}"
                else "Remove #{record}: #{before}"
                end
-        note = MEMBER_MATCH_NOTES[change["member_match"]]
+        note = MEMBER_MATCH_NOTES[change["member_match"]] || HYMN_MATCH_NOTES[change["hymn_match"]]
         note ? "#{line} (#{note})" : line
       end
 
