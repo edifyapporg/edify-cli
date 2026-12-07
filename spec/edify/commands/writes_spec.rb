@@ -29,7 +29,7 @@ RSpec.describe Edify::Commands::Writes do
   describe "talks add" do
     let(:args) { ["talks", "add", "--meeting", "2026-12-06", "--speaker", "Bartell, Randal", "--topic", "Hope"] }
 
-    it "sends a dry run and prints the preview, the meeting as it would be, and how to save" do
+    it "sends a dry run and prints the preview, the meeting as it would be, and how to commit it" do
       stub_request(:post, "#{api}/meetings/2026-12-06/talks").to_return(answer(dry_run: true, changes: [added_talk]))
 
       out, err, status = run_cli(*args)
@@ -38,7 +38,7 @@ RSpec.describe Edify::Commands::Writes do
       expect(sent(:post, "meetings/2026-12-06/talks",
                   { speaker: "Bartell, Randal", topic: "Hope", dry_run: true })).to have_been_made
       expect(out).to eq(<<~OUT)
-        Preview (nothing saved yet):
+        Preview (nothing changed yet):
           Add talk: 2. Bartell, Randal - "Hope" (no member has this name)
 
         2026-12-06  Sacrament meeting
@@ -54,7 +54,7 @@ RSpec.describe Edify::Commands::Writes do
         Songs:
           Opening hymn: The Spirit of God #2
 
-        Run the same command with --commit to save.
+        Run the same command with --commit to make these changes.
       OUT
     end
 
@@ -66,7 +66,7 @@ RSpec.describe Edify::Commands::Writes do
       expect(status).to eq(0)
       expect(sent(:post, "meetings/2026-12-06/talks",
                   { speaker: "Bartell, Randal", topic: "Hope", dry_run: false })).to have_been_made
-      expect(out).to start_with("Saved:\n  Add talk: 2. Bartell, Randal")
+      expect(out).to start_with("Done:\n  Add talk: 2. Bartell, Randal")
       expect(out).not_to include("--commit")
     end
 
@@ -202,7 +202,7 @@ RSpec.describe Edify::Commands::Writes do
 
       out, _err, _status = run_cli("songs", "set", "--meeting", "2026-12-06", "--opening", "2", "--commit")
 
-      expect(out).to start_with("Saved:\n  Add song: Opening hymn: The Spirit of God #2\n")
+      expect(out).to start_with("Done:\n  Add song: Opening hymn: The Spirit of God #2\n")
     end
 
     it "notes a title that matches no hymn, or several" do
@@ -249,7 +249,7 @@ RSpec.describe Edify::Commands::Writes do
       expect(status).to eq(0)
       expect(sent(:post, "meetings", { date: "2026-12-06", meeting_type: "testimony_meeting",
                                        scheduler: "unassigned", dry_run: true })).to have_been_made
-      expect(out).to start_with("Preview (nothing saved yet):\n  Add meeting: 2026-12-06 Testimony meeting, " \
+      expect(out).to start_with("Preview (nothing changed yet):\n  Add meeting: 2026-12-06 Testimony meeting, " \
                                 "scheduler unassigned\n")
     end
 
@@ -301,11 +301,11 @@ RSpec.describe Edify::Commands::Writes do
       expect(status).to eq(0)
       expect(sent(:delete, "meetings/2026-12-06", { dry_run: true })).to have_been_made
       expect(out).to eq(<<~OUT)
-        Preview (nothing saved yet):
+        Preview (nothing changed yet):
           Remove meeting: 2026-12-06 Sacrament meeting, scheduler Bishop Young
           Remove song: Opening hymn: The Spirit of God #2
 
-        Run the same command with --commit to save.
+        Run the same command with --commit to make these changes.
       OUT
     end
 
@@ -316,7 +316,7 @@ RSpec.describe Edify::Commands::Writes do
 
       expect(status).to eq(0)
       expect(sent(:delete, "meetings/2026-12-06", { dry_run: false })).to have_been_made
-      expect(out).to start_with("Saved:\n  Remove meeting: 2026-12-06")
+      expect(out).to start_with("Done:\n  Remove meeting: 2026-12-06")
       expect(out).not_to include("--commit")
     end
 
