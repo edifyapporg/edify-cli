@@ -295,6 +295,109 @@ RSpec.describe Edify::Commands::Writes do
     end
   end
 
+  describe "meetings update" do
+    let(:details) do
+      { date: "2026-12-06", meeting_type: "sacrament_meeting", scheduler: "Bishop Young",
+        contributors: { presider: "Bishop Young", conductor: nil, chorister: nil, organist: "Sister Example",
+                        opening_prayer: nil, closing_prayer: nil } }
+    end
+
+    def error(status, code, message)
+      { status: status, body: { error: { code: code, message: message } }.to_json }
+    end
+
+    it "sends only the options given, with --type as meeting_type and \"\" to clear" do
+      stub_request(:patch, "#{api}/meetings/2026-12-06").to_return(answer(dry_run: true, changes: []))
+
+      _out, _err, status = run_cli("meetings", "update", "2026-12-06", "--type", "testimony_meeting",
+                                   "--scheduler", "me", "--organist", "", "--opening-prayer", "Example, Charlie")
+
+      expect(status).to eq(0)
+      expect(sent(:patch, "meetings/2026-12-06",
+                  { meeting_type: "testimony_meeting", scheduler: "me", organist: "",
+                    opening_prayer: "Example, Charlie", dry_run: true })).to have_been_made
+    end
+
+    it "lists each field that changes, and only those" do
+      after = details.merge(meeting_type: "testimony_meeting",
+                            contributors: details[:contributors].merge(organist: nil, conductor: "Brother Example"))
+      change = { action: "update", record: "meeting", before: details, after: after }
+      stub_request(:patch, "#{api}/meetings/2026-12-06").to_return(answer(dry_run: true, changes: [change]))
+
+      out, _err, _status = run_cli("meetings", "update", "2026-12-06", "--type", "testimony_meeting",
+                                   "--conductor", "Brother Example", "--organist", "")
+
+      expect(out).to start_with(<<~OUT)
+        Preview (nothing changed yet):
+          Change meeting 2026-12-06:
+            Type: Sacrament meeting -> Testimony meeting
+            Conducting: (none) -> Brother Example
+            Organist: Sister Example -> (none)
+      OUT
+    end
+
+    it "shows a change of scheduler" do
+      change = { action: "update", record: "meeting", before: details, after: details.merge(scheduler: nil) }
+      stub_request(:patch, "#{api}/meetings/2026-12-06").to_return(answer(dry_run: false, changes: [change]))
+
+      out, _err, _status = run_cli("meetings", "update", "2026-12-06", "--scheduler", "unassigned", "--commit")
+
+      expect(out).to start_with("Done:\n  Change meeting 2026-12-06:\n    Scheduler: Bishop Young -> unassigned\n")
+      expect(sent(:patch, "meetings/2026-12-06", { scheduler: "unassigned", dry_run: false })).to have_been_made
+    end
+
+    it "says when nothing needs to change" do
+      stub_request(:patch, "#{api}/meetings/2026-12-06").to_return(answer(dry_run: true, changes: []))
+
+      out, _err, _status = run_cli("meetings", "update", "2026-12-06", "--organist", "Sister Example")
+
+      expect(out).to start_with("Nothing to change: the meeting is already that way.\n")
+      expect(out).not_to include("--commit")
+    end
+
+    it "asks for something to change before calling the API" do
+      _out, err, status = run_cli("meetings", "update", "2026-12-06", "--commit")
+
+      expect(status).to eq(1)
+      expect(err.strip).to eq("Give at least one field to change, such as --type or --organist.")
+      expect(a_request(:patch, /meetings/)).not_to have_been_made
+    end
+
+    it "checks the date before any request" do
+      _out, err, status = run_cli("meetings", "update", "12/06/2026", "--type", "testimony_meeting")
+
+      expect(status).to eq(1)
+      expect(err.strip).to eq("DATE must be a date written as YYYY-MM-DD.")
+    end
+
+    it "explains the roles, including the scheduler rule" do
+      stub_request(:patch, "#{api}/meetings/2026-12-06")
+        .to_return(error(403, "forbidden", "Your role does not have access to this."))
+
+      _out, err, _status = run_cli("meetings", "update", "2026-12-06", "--scheduler", "me")
+
+      expect(err.strip).to eq("Changing a meeting needs a bishopric, clerk or music role in Edify, and changing its " \
+                              "scheduler needs a bishopric or clerk role.")
+    end
+
+    it "says how to create a meeting that doesn't exist" do
+      stub_request(:patch, "#{api}/meetings/2026-12-06").to_return(error(404, "not_found", "No meeting."))
+
+      _out, err, _status = run_cli("meetings", "update", "2026-12-06", "--organist", "Sister Example")
+
+      expect(err.strip).to eq("No meeting on 2026-12-06. Create it with `edify meetings create`.")
+    end
+
+    it "shows Edify's refusal of an unknown scheduler" do
+      message = "No bishopric member is named Example. Choose me, unassigned, or one of: Bishop Young."
+      stub_request(:patch, "#{api}/meetings/2026-12-06").to_return(error(422, "invalid_request", message))
+
+      _out, err, _status = run_cli("meetings", "update", "2026-12-06", "--scheduler", "Example")
+
+      expect(err.strip).to eq(message)
+    end
+  end
+
   describe "meetings delete" do
     let(:deleted) do
       [{ action: "destroy", record: "meeting", after: nil,

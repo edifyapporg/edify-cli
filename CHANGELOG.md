@@ -4,6 +4,10 @@ All notable changes to edify-cli are recorded here. The format follows [Keep a C
 
 ## [Unreleased]
 
+### Added
+
+- `edify meetings update DATE` changes a meeting's type, scheduler, or who presides, conducts, leads the music, plays the organ and prays, showing a preview unless given `--commit`. The preview lists each field that would change (#37).
+
 ### Changed
 
 - When `songs set` finds no hymn with a title, or several, the preview note gives the `edify hymns search` command that finds its number (#35).

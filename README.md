@@ -143,6 +143,7 @@ These commands change your unit's meetings. **Each one only shows a preview unle
 
 ```sh
 $ edify meetings create 2026-12-06 --type testimony_meeting
+$ edify meetings update 2026-12-06 --conductor "Brother Example" --organist ""
 $ edify talks add --meeting 2026-12-13 --speaker "Smith, Jane" --topic "Gratitude"
 $ edify talks update --meeting 2026-12-13 --position 2 --speaker "Jones, Sam" --new-speaker "Lee, Ann"
 $ edify talks remove --meeting 2026-12-13 --position 2 --speaker "Lee, Ann" --commit
@@ -152,6 +153,7 @@ $ edify meetings delete 2026-12-06
 ```
 
 - **`meetings create DATE --type TYPE`** requires the type: `sacrament_meeting`, `testimony_meeting`, `ward_conference`, `stake_conference`, `general_conference`, `primary_program` or `musical_testimony`. `--scheduler` is the bishopric member who finds the speakers: `me`, `unassigned`, or a bishopric member's name. Left out, it's you if you're in the bishopric, otherwise unassigned. Needs a bishopric, clerk or music role.
+- **`meetings update DATE`** changes only the options given: `--type`, `--scheduler`, and who takes part, by name: `--presider`, `--conductor`, `--chorister`, `--organist`, `--opening-prayer` and `--closing-prayer`. An empty name (`--organist ""`) clears one. The preview lists each field that would change. Needs a bishopric, clerk or music role; changing `--scheduler` needs a bishopric or clerk role.
 - **`meetings delete DATE`** deletes the meeting with its songs, and the preview lists each one. A meeting with talks can't be deleted: remove them first with `talks remove`. Needs a bishopric or clerk role.
 - **`talks add`** puts the speaker at the end of the program. The preview warns when the name matches no member, or several. Talks need a bishopric or clerk role.
 - **`talks update`** and **`talks remove`** name a talk by `--position` and the speaker now there (`--speaker`), as `edify meetings show` lists them. If someone else is in that position now, nothing changes and the error shows who is. `update` changes only the options given, and `--topic ""` empties a topic.
