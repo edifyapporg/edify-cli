@@ -2,7 +2,7 @@
 
 A command-line client for the [Edify](https://github.com/edifyapporg/edify) API, for ward leaders, power users and coding agents.
 
-It reads from the API and formats the answer, and with `--commit` it makes changes to meetings, talks and songs. Who can see or change what, and which members are included, is decided by the Edify server.
+It reads from the API and formats the answer, and with `--commit` it makes changes to meetings, talks and songs, and pauses members' speaking invitations. Who can see or change what, and which members are included, is decided by the Edify server.
 
 ## Install
 

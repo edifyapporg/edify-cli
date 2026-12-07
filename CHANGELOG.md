@@ -4,6 +4,8 @@ All notable changes to edify-cli are recorded here. The format follows [Keep a C
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-07
+
 ### Added
 
 - `edify meetings update DATE` changes a meeting's type, scheduler, or who presides, conducts, leads the music, plays the organ and prays, showing a preview unless given `--commit`. The preview lists each field that would change (#37).
@@ -81,7 +83,8 @@ All notable changes to edify-cli are recorded here. The format follows [Keep a C
 - `--json` on data commands, `EDIFY_TOKEN` and `EDIFY_URL` overrides, and API errors on stderr with exit status 1 (#2, #3).
 - The login is saved with owner-only permissions, and the token is sent only over HTTPS, except to localhost (#2).
 
-[Unreleased]: https://github.com/edifyapporg/edify-cli/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/edifyapporg/edify-cli/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/edifyapporg/edify-cli/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/edifyapporg/edify-cli/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/edifyapporg/edify-cli/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/edifyapporg/edify-cli/compare/v0.3.0...v0.4.0
