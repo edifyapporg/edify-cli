@@ -6,6 +6,7 @@ All notable changes to edify-cli are recorded here. The format follows [Keep a C
 
 ### Changed
 
+- When `songs set` finds no hymn with a title, or several, the preview note gives the `edify hymns search` command that finds its number (#35).
 - Write previews now end with "Run the same command with --commit to make these changes." instead of "to save", which read oddly for deletions. The heading now reads "Preview (nothing changed yet):", and a committed change is headed "Done:" instead of "Saved:" (#36).
 
 ## [0.6.0] - 2026-12-05

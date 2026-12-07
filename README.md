@@ -157,7 +157,7 @@ $ edify meetings delete 2026-12-06
 - **`talks update`** and **`talks remove`** name a talk by `--position` and the speaker now there (`--speaker`), as `edify meetings show` lists them. If someone else is in that position now, nothing changes and the error shows who is. `update` changes only the options given, and `--topic ""` empties a topic.
 - **`songs set`** takes `--prelude`, `--opening`, `--sacrament`, `--congregational`, `--musical-number`, `--closing` and `--postlude`.
   - Each option takes a hymn number, a title, several of either in program order, or `none` to remove that type's songs.
-  - For `--opening`, `--sacrament`, `--congregational` and `--closing`, a hymn's whole title is stored with its number ("how firm a foundation" becomes "How Firm a Foundation #85"). The preview notes a title that matches no hymn, or several, and stores it as given. Titles for `--prelude`, `--musical-number` and `--postlude` are always stored as given.
+  - For `--opening`, `--sacrament`, `--congregational` and `--closing`, a hymn's whole title is stored with its number ("how firm a foundation" becomes "How Firm a Foundation #85"). The preview notes a title that matches no hymn, or several, stores it as given, and gives the `edify hymns search` command that finds its number. Titles for `--prelude`, `--musical-number` and `--postlude` are always stored as given.
   - A value replaces every song of its type, and types not given stay as they are.
   - Needs a bishopric or music role.
 

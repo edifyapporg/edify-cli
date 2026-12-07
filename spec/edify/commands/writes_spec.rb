@@ -205,7 +205,7 @@ RSpec.describe Edify::Commands::Writes do
       expect(out).to start_with("Done:\n  Add song: Opening hymn: The Spirit of God #2\n")
     end
 
-    it "notes a title that matches no hymn, or several" do
+    it "notes a title that matches no hymn, or several, and how to find its number" do
       changes = [{ action: "create", record: "song", before: nil, hymn_match: "none",
                    after: { song_type: "closing_hymn", title: "Called to Serv" } },
                  { action: "create", record: "song", before: nil, hymn_match: "several",
@@ -217,11 +217,25 @@ RSpec.describe Edify::Commands::Writes do
       out, _err, _status = run_cli("songs", "set", "--meeting", "2026-12-06", "--closing", "called to serv")
 
       expect(out).to include(
-        "  Add song: Closing hymn: Called to Serv (no hymn has this title, so it's kept as given)\n",
+        "  Add song: Closing hymn: Called to Serv (no hymn has this title, so it's kept as given; " \
+        "find its number with `edify hymns search called to serv`)\n",
         "  Add song: Opening hymn: An Angel from on High (several hymns have this title, so it's kept as given; " \
-        "give the number to choose one)\n",
+        "find the number to give with `edify hymns search an angel from on high`)\n",
         "  Add song: Sacrament hymn: As Now We Take the Sacrament #169\n"
       )
+    end
+
+    it "suggests search words without punctuation, so they need no shell quoting" do
+      changes = [{ action: "create", record: "song", before: nil, hymn_match: "none",
+                   after: { song_type: "closing_hymn", title: "I’ll Go Where You Want Me to Go!" } },
+                 { action: "create", record: "song", before: nil, hymn_match: "none",
+                   after: { song_type: "opening_hymn", title: "Come, Come, Ye Saints (Brother's arrangement)" } }]
+      stub_request(:put, "#{api}/meetings/2026-12-06/songs").to_return(answer(dry_run: true, changes: changes))
+
+      out, _err, _status = run_cli("songs", "set", "--meeting", "2026-12-06", "--closing", "x")
+
+      expect(out).to include("`edify hymns search ill go where you want me to go`",
+                             "`edify hymns search come come ye saints brothers arrangement`")
     end
 
     it "asks for at least one song type" do

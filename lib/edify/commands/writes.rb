@@ -17,9 +17,10 @@ module Edify
         "several" => "several members have this name",
       }.freeze
       HYMN_MATCH_NOTES = {
-        "none" => "no hymn has this title, so it's kept as given",
-        "several" => "several hymns have this title, so it's kept as given; give the number to choose one",
+        "none" => "no hymn has this title, so it's kept as given; find its number with `%s`",
+        "several" => "several hymns have this title, so it's kept as given; find the number to give with `%s`",
       }.freeze
+      APOSTROPHES = /['\u2018\u2019]/
 
       private
 
@@ -69,8 +70,20 @@ module Edify
                when "create" then "Add #{record}: #{after}"
                else "Remove #{record}: #{before}"
                end
-        note = MEMBER_MATCH_NOTES[change["member_match"]] || HYMN_MATCH_NOTES[change["hymn_match"]]
+        note = MEMBER_MATCH_NOTES[change["member_match"]] || hymn_note(change)
         note ? "#{line} (#{note})" : line
+      end
+
+      def hymn_note(change)
+        note = HYMN_MATCH_NOTES[change["hymn_match"]]
+        note && format(note, hymns_search_command(change.dig("after", "title")))
+      end
+
+      # The `edify hymns search` command that finds a title. Hymn search ignores case, drops apostrophes and reads
+      # other punctuation as a space, so the words can be plain letters and digits that need no shell quoting.
+      def hymns_search_command(title)
+        words = title.to_s.downcase.gsub(APOSTROPHES, "").gsub(/[^[:alnum:]]+/, " ").strip
+        "edify hymns search #{words}".strip
       end
 
       def describe(record, fields)
