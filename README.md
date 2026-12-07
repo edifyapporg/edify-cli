@@ -137,9 +137,9 @@ $ edify talks list --purpose missionary --from 2026-01-01
 
 Needs a bishopric or clerk role, the same roles that see the Talks page in Edify.
 
-### Making changes: meetings, talks and songs
+### Making changes: meetings, talks, songs and pauses
 
-These commands change your unit's meetings. **Each one only shows a preview unless you add `--commit`**: what would change, then the meeting as it would look. Run the same command again with `--commit` to make the change. They need a token with read and write access, created in Edify under **Settings > API Tokens**. A read-only token is refused with a message saying so.
+These commands change your unit's meetings, and pause members' speaking invitations. **Each one only shows a preview unless you add `--commit`**: what would change, then the meeting as it would look (a pause shows only the change). Run the same command again with `--commit` to make the change. They need a token with read and write access, created in Edify under **Settings > API Tokens**. A read-only token is refused with a message saying so.
 
 ```sh
 $ edify meetings create 2026-12-06 --type testimony_meeting
@@ -152,6 +152,8 @@ $ edify talks remove --meeting 2026-12-13 --position 2 --speaker "Lee, Ann" --co
 $ edify songs set --meeting 2026-12-13 --opening 2 --sacrament 169 --closing "Called to Serve"
 $ edify songs set --meeting 2026-12-13 --prelude 1001 "Air on the G String" --musical-number none
 $ edify meetings delete 2026-12-06
+$ edify members pause "Smith, Jane" --until 2027-06-30
+$ edify members resume "Smith, Jane"
 ```
 
 - **`meetings create DATE --type TYPE`** requires the type: `sacrament_meeting`, `testimony_meeting`, `ward_conference`, `stake_conference`, `general_conference`, `primary_program` or `musical_testimony`. `--scheduler` is the bishopric member who finds the speakers: `me`, `unassigned`, or a bishopric member's name. Left out, it's you if you're in the bishopric, otherwise unassigned. Needs a bishopric, clerk or music role.
@@ -166,6 +168,8 @@ $ edify meetings delete 2026-12-06
   - A value replaces every song of its type, and types not given stay as they are.
   - Needs a bishopric or music role.
 
+- **`members pause NAME --until DATE`** pauses a member's speaking invitations, as the buttons on a member's page in Edify do: the member is left out of `speakers stale` until the pause ends. NAME is one argument, written as `members search` shows it, in quotes. `--until` is the pause's last day: after today and at most two years ahead. **`members resume NAME`** ends a pause. Both need a bishopric role.
+
 The meeting must exist before talks or songs can be added; create it with `edify meetings create`. Every write command takes `--json`.
 
 ### Other commands
@@ -178,7 +182,7 @@ The meeting must exist before talks or songs can be added; create it with `edify
 ## For scripts and coding agents
 
 - Every data command takes `--json`, which prints the API's response unchanged.
-- Write commands send `dry_run: true` unless given `--commit`, so a script or agent can show the preview and commit only after a person confirms. Repeating a committed command is safe: it changes nothing, or it's refused. `meetings create` is refused because the date has a meeting now, `meetings delete` because it doesn't, and `talks move` and `talks remove` because the speaker named is no longer in that position.
+- Write commands send `dry_run: true` unless given `--commit`, so a script or agent can show the preview and commit only after a person confirms. Repeating a committed command is safe: it changes nothing, or it's refused. `meetings create` is refused because the date has a meeting now, `meetings delete` because it doesn't, and `talks move` and `talks remove` because the speaker named is no longer in that position. Repeating `members pause` or `members resume` changes nothing.
 - `EDIFY_TOKEN` (and `EDIFY_URL`, if not the production server) override the saved login, so a script can run without `edify login`.
 - Errors go to stderr with exit status 1. The message is the API's own, for example `months must be a whole number from 1 to 120.`
 

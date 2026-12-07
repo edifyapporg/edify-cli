@@ -42,13 +42,14 @@ module Edify
         talk ? "#{message}\nNow in position #{talk['position']}: #{talk_line(talk)}" : message
       end
 
-      # @param body [Hash] the API's answer to a write: dry_run, changes and meeting, which is null once deleted
+      # @param body [Hash] the API's answer to a write: dry_run, changes, and either meeting (null once deleted) or,
+      #   for a member's pause, pause
       def print_write(body)
         return print_json(body) if options[:json]
 
         changes = body.fetch("changes")
         if changes.empty?
-          say "Nothing to change: the meeting is already that way."
+          say "Nothing to change: #{unchanged(body)}."
         else
           say(body["dry_run"] ? "Preview (nothing changed yet):" : "Done:")
           changes.each { say "  #{change_line(it)}" }
@@ -69,7 +70,11 @@ module Edify
         after = describe(record, after, dated: dated)
         line = case change["action"]
                when "update"
-                 record == "meeting" ? meeting_change(change) : "Change #{record}: #{before} -> #{after}"
+                 case record
+                 when "meeting" then meeting_change(change)
+                 when "member_pause" then pause_change(change)
+                 else "Change #{record}: #{before} -> #{after}"
+                 end
                when "create" then "Add #{record}: #{after}"
                else "Remove #{record}: #{before}"
                end
@@ -98,6 +103,21 @@ module Edify
           "\n    #{label}: #{before[label]} -> #{value}" unless before[label] == value
         end
         "Change meeting #{change.dig('after', 'date')}:#{lines.join}"
+      end
+
+      def unchanged(body)
+        pause = body["pause"]
+        pause ? "#{pause['member']} is already #{pause_state(pause)}" : "the meeting is already that way"
+      end
+
+      def pause_change(change)
+        "Change invitation pause for #{change.dig('after', 'member')}: #{pause_state(change['before'])} -> " \
+          "#{pause_state(change['after'])}"
+      end
+
+      # @param pause [Hash] a member's name and paused_until, the last day of the pause, or null for none
+      def pause_state(pause)
+        pause["paused_until"] ? "paused until #{pause['paused_until']}" : "not paused"
       end
 
       # @return [Hash{String => String}] a meeting's type, scheduler and contributors, by label

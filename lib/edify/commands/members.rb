@@ -1,10 +1,11 @@
 module Edify
   module Commands
     class Members < Thor
-      include Helpers
+      include Writes
 
       FORBIDDEN = "Member search needs a bishopric or clerk role in Edify, " \
                   "the same roles that see the Members page.".freeze
+      PAUSE_FORBIDDEN = "Pausing invitations needs a bishopric role in Edify, as on a member's page.".freeze
 
       def self.exit_on_failure?
         true
@@ -30,6 +31,49 @@ module Edify
 
         rows = members.map { |m| [m["name"], m["gender"], m["group"]] }
         say Table.render(%w[NAME GENDER GROUP], rows)
+      end
+
+      desc "pause NAME", "Pause a member's speaking invitations (shows a preview unless --commit)"
+      long_desc <<~DESC
+        Pauses speaking invitations for the member named NAME, as the Pause Invitations buttons on a member's page do:
+        the member is left out of `edify speakers stale` until the pause ends. NAME is one argument, written exactly as
+        `edify members search` shows it ("Smith, Jane" in quotes), ignoring case. --until is the last day of the pause:
+        after today and at most two years ahead. Pausing a member again replaces the date. Needs a bishopric role.
+
+        Without --commit, nothing is saved: the command shows what would change.
+      DESC
+      option :until, required: true, desc: "The pause's last day, YYYY-MM-DD"
+      option :commit, **COMMIT_OPTION
+      option :json, **JSON_OPTION
+      def pause(name)
+        check_date!(:until, options[:until])
+
+        print_write(pause_write(name, options[:until]))
+      end
+
+      desc "resume NAME", "End the pause on a member's speaking invitations (shows a preview unless --commit)"
+      long_desc <<~DESC
+        Ends the pause on speaking invitations for the member named NAME, written exactly as `edify members search`
+        shows it ("Smith, Jane" in quotes), ignoring case. A member who isn't paused is left as is. Needs a bishopric
+        role.
+
+        Without --commit, nothing is saved: the command shows what would change.
+      DESC
+      option :commit, **COMMIT_OPTION
+      option :json, **JSON_OPTION
+      def resume(name)
+        print_write(pause_write(name, nil))
+      end
+
+      private
+
+      # Edify's messages name the API's field and the MCP tool, so they are put in the CLI's terms.
+      def pause_write(name, paused_until)
+        messages = { "forbidden" => PAUSE_FORBIDDEN }
+        api_write(:post, "members/pause", { member: name, paused_until: paused_until }, messages: messages)
+      rescue Thor::Error => e
+        raise Thor::Error,
+              e.message.sub(/\Apaused_until/, "--until").sub("Use search_members", "Use `edify members search`")
       end
     end
   end
