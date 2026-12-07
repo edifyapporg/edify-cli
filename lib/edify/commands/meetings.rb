@@ -25,7 +25,8 @@ module Edify
       desc "list", "List meetings and their speakers"
       long_desc <<~DESC
         Lists your unit's meetings from --from (default today) through --to (default 84 days later; at most 366 days
-        in all), earliest first, with each meeting's type and speakers.
+        in all), earliest first, with each meeting's type, scheduler, number of songs and speakers. `edify meetings
+        show DATE` lists a meeting's songs.
       DESC
       option :from, desc: "First date, YYYY-MM-DD (default today)"
       option :to, desc: "Last date, YYYY-MM-DD (default 84 days after --from)"
@@ -41,8 +42,19 @@ module Edify
         meetings = body.fetch("meetings")
         return say("No meetings in that time.") if meetings.empty?
 
-        rows = meetings.map { |m| [m["date"], humanize(m["meeting_type"]), m["speakers"].join("; ")] }
-        say Table.render(%w[DATE TYPE SPEAKERS], rows)
+        rows = meetings.map do |m|
+          [m["date"], humanize(m["meeting_type"]), m["scheduler"] || "unassigned", song_count(m["songs"]),
+           m["speakers"].join("; ")]
+        end
+        say Table.render(%w[DATE TYPE SCHEDULER SONGS SPEAKERS], rows)
+      end
+
+      no_commands do
+        # The songs are left to `meetings show`, since their titles would make the table too wide.
+        def song_count(songs)
+          count = Array(songs).size
+          "#{count} #{count == 1 ? 'song' : 'songs'}"
+        end
       end
 
       desc "show DATE", "Show one meeting: who takes part, its talks and its songs"

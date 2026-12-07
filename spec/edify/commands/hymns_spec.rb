@@ -5,8 +5,9 @@ RSpec.describe Edify::Commands::Hymns do
     {
       query: "angel", limit: 50,
       hymns: [
-        { number: 13, title: "An Angel from on High", song_title: "An Angel from on High #13" },
-        { number: 328, title: "An Angel from on High", song_title: "An Angel from on High #328" },
+        { number: 13, title: "An Angel from on High", song_title: "An Angel from on High #13",
+          last_sung: "2026-11-22" },
+        { number: 328, title: "An Angel from on High", song_title: "An Angel from on High #328", last_sung: nil },
       ]
     }
   end
@@ -14,7 +15,7 @@ RSpec.describe Edify::Commands::Hymns do
   before { Edify::Config.new.save(url: url, token: "edify_good") }
 
   describe "hymns search" do
-    it "joins the words into one query and prints each hymn's number and title" do
+    it "joins the words into one query and prints each hymn's number, title and when it was last sung" do
       stub_request(:get, "#{endpoint}?q=angel").with(headers: { "Authorization" => "Bearer edify_good" })
                                                .to_return(status: 200, body: body.to_json)
 
@@ -22,9 +23,9 @@ RSpec.describe Edify::Commands::Hymns do
 
       expect([status, err]).to eq([0, ""])
       expect(out).to eq(<<~TABLE)
-        NUMBER  TITLE
-        13      An Angel from on High
-        328     An Angel from on High
+        NUMBER  TITLE                  LAST_SUNG
+        13      An Angel from on High  2026-11-22
+        328     An Angel from on High  never
       TABLE
     end
 

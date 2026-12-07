@@ -87,15 +87,17 @@ Looks up hymns in the hymnbook, in number order. A number finds that hymn, and w
 
 ```sh
 $ edify hymns search firm foundation
-NUMBER  TITLE
-85      How Firm a Foundation
+NUMBER  TITLE                  LAST_SUNG
+85      How Firm a Foundation  2026-10-04
 ```
+
+`LAST_SUNG` is the date of your unit's last meeting, up to today, that sang the hymn, not counting prelude or postlude, or `never`. It helps pick a hymn the unit hasn't sung lately.
 
 With no words, it lists the hymnbook: `edify hymns search --limit 1000` lists all of it. A number may be written with `#`, quoted so the shell doesn't treat it as a comment (`"#85"`). A title as Edify stores it, such as "How Firm a Foundation #85" from `edify meetings show`, finds that hymn. Some titles have more than one number ("An Angel from on High" is 13 and 328), so check the number before using it. `--limit N` (at least 1, default 50) and `--json` work as elsewhere. Every role can search.
 
 ### `edify meetings list` and `edify meetings show DATE`
 
-`list` shows your unit's meetings and their speakers. `--from` defaults to today and `--to` to 84 days later, and the range may cover at most 366 days. `show` prints one meeting: who presides, conducts, leads the music and prays, its talks in order and its songs in program order.
+`list` shows your unit's meetings with each one's type, scheduler (`unassigned` when there is none), number of songs and speakers. `--from` defaults to today and `--to` to 84 days later, and the range may cover at most 366 days. `show` prints one meeting: its scheduler, who presides, conducts, leads the music and prays, its talks in order and its songs in program order.
 
 ```sh
 $ edify meetings list --from 2026-11-01 --to 2026-11-30
@@ -112,11 +114,11 @@ Finds members of your unit whose name contains every word of QUERY, in any order
 
 ```sh
 $ edify members search jane smith
-NAME         GENDER  GROUP
-Smith, Jane  female  adult
+NAME         GENDER  GROUP  PAUSED_UNTIL
+Smith, Jane  female  adult  2027-06-30
 ```
 
-Shows name, gender and age group only. `--limit N` (1 to 100, default 25) and `--json` work as elsewhere. Needs a bishopric or clerk role, the same roles that see the Members page in Edify.
+Shows name, gender and age group, and `PAUSED_UNTIL`, the last day of a pause on the member's speaking invitations, while one is in effect (blank otherwise). `--json` also gives `paused_on` and `paused_by`, when the pause was set and by whom. Pause and resume invitations with `members pause` and `members resume`. `--limit N` (1 to 100, default 25) and `--json` work as elsewhere. Needs a bishopric or clerk role, the same roles that see the Members page in Edify.
 
 ### `edify talks list`
 
