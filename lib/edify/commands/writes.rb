@@ -63,8 +63,10 @@ module Edify
 
       def change_line(change)
         record = change["record"]
-        before = describe(record, change["before"])
-        after = describe(record, change["after"])
+        before, after = change.values_at("before", "after")
+        dated = record == "talk" && before && after && before["date"] != after["date"]
+        before = describe(record, before, dated: dated)
+        after = describe(record, after, dated: dated)
         line = case change["action"]
                when "update"
                  record == "meeting" ? meeting_change(change) : "Change #{record}: #{before} -> #{after}"
@@ -105,11 +107,12 @@ module Edify
           **CONTRIBUTOR_LABELS.to_h { |key, label| [label, contributors[key] || "(none)"] } }
       end
 
-      def describe(record, fields)
+      # @param dated [Boolean] whether to show a talk's date, for a talk moved to another meeting
+      def describe(record, fields, dated: false)
         return if fields.nil?
 
         case record
-        when "talk" then "#{fields['position']}. #{talk_line(fields)}"
+        when "talk" then "#{"#{fields['date']} #" if dated}#{fields['position']}. #{talk_line(fields)}"
         when "song" then song_line(fields)
         when "meeting"
           "#{fields['date']} #{humanize(fields['meeting_type'])}, scheduler #{fields['scheduler'] || 'unassigned'}"
@@ -118,10 +121,11 @@ module Edify
       end
 
       # A position must be a whole number from 1, checked before any request.
-      def check_position!(position)
+      # @param name [Symbol] the option's name, e.g. :new_position
+      def check_position!(position, name = :position)
         return if position.is_a?(Integer) && position.positive?
 
-        raise Thor::Error, "--position must be a whole number from 1."
+        raise Thor::Error, "--#{name.to_s.tr('_', '-')} must be a whole number from 1."
       end
     end
   end

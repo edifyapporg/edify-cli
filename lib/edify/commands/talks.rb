@@ -87,6 +87,38 @@ module Edify
         print_write(talk_write(:patch, talk_path, { speaker: options[:speaker], **fields.transform_keys(&:to_sym) }))
       end
 
+      desc "move", "Move a talk within its meeting or to another one (shows a preview unless --commit)"
+      long_desc <<~DESC
+        Moves the talk in --position of the meeting on --meeting. --speaker must name the speaker now in that position,
+        as `edify meetings show` lists it, so a stale view never moves the wrong talk; if someone else is there now,
+        nothing changes and the command shows who is.
+
+        Within the meeting, --new-position is the talk's new place, and the talks in between shift one place. With
+        --new-date, the talk moves with its speaker, topic and purpose to that date's meeting, at --new-position or at
+        the end, and the talks left behind move up. That meeting must already exist, and a speaker who already has a
+        talk there is refused. Moving a talk to where it already is changes nothing.
+
+        Without --commit, nothing is saved: the command shows what would change and the meeting the talk ends up in.
+      DESC
+      option :meeting, required: true, desc: "The meeting's date, YYYY-MM-DD"
+      option :position, required: true, type: :numeric, desc: "The talk's place in the program, from 1"
+      option :speaker, required: true, desc: "The speaker now in that position"
+      option :new_position, type: :numeric, desc: "The talk's new place in the program, from 1"
+      option :new_date, desc: "Another meeting's date, YYYY-MM-DD, to move the talk to"
+      option :commit, **COMMIT_OPTION
+      option :json, **JSON_OPTION
+      def move
+        check_date!(:meeting, options[:meeting])
+        check_position!(options[:position])
+        new_position, new_date = options.values_at(:new_position, :new_date)
+        raise Thor::Error, "Give --new-position, --new-date or both." unless new_position || new_date
+
+        check_position!(new_position, :new_position) if new_position
+        check_date!(:new_date, new_date) if new_date
+        body = { speaker: options[:speaker], new_position: new_position, new_date: new_date }.compact
+        print_write(talk_write(:post, "#{talk_path}/move", body))
+      end
+
       desc "remove", "Delete a talk from a meeting's program (shows a preview unless --commit)"
       long_desc <<~DESC
         Deletes the talk in --position of the meeting on --meeting; the talks after it move up one place. --speaker
