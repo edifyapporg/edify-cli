@@ -9,13 +9,18 @@ RSpec.describe Edify::Commands::Meetings do
       {
         from: "2026-11-01", to: "2027-01-24",
         meetings: [
-          { date: "2026-11-08", meeting_type: "sacrament_meeting", speakers: ["Smith, Jane", "Jones, Sam"] },
-          { date: "2026-11-15", meeting_type: "testimony_meeting", speakers: [] },
+          { date: "2026-11-08", meeting_type: "sacrament_meeting", scheduler: "Bishop Young",
+            speakers: ["Smith, Jane", "Jones, Sam"],
+            songs: [{ song_type: "opening_hymn", title: "Come, Follow Me #116" },
+                    { song_type: "closing_hymn", title: "Called to Serve #249" }] },
+          { date: "2026-11-15", meeting_type: "testimony_meeting", scheduler: nil, speakers: [],
+            songs: [{ song_type: "sacrament_hymn", title: "As Now We Take the Sacrament #169" }] },
+          { date: "2026-11-22", meeting_type: "stake_conference", scheduler: nil, speakers: [], songs: [] },
         ]
       }
     end
 
-    it "prints a table of the API's answer" do
+    it "prints a table of the API's answer, with the scheduler and a count of songs" do
       stub_request(:get, "#{api}/meetings").with(headers: { "Authorization" => "Bearer edify_good" })
                                            .to_return(status: 200, body: body.to_json)
 
@@ -24,9 +29,10 @@ RSpec.describe Edify::Commands::Meetings do
       expect([status, err]).to eq([0, ""])
       expect(out).to eq(<<~TABLE)
         Meetings from 2026-11-01 through 2027-01-24:
-        DATE        TYPE               SPEAKERS
-        2026-11-08  Sacrament meeting  Smith, Jane; Jones, Sam
-        2026-11-15  Testimony meeting
+        DATE        TYPE               SCHEDULER     SONGS    SPEAKERS
+        2026-11-08  Sacrament meeting  Bishop Young  2 songs  Smith, Jane; Jones, Sam
+        2026-11-15  Testimony meeting  unassigned    1 song
+        2026-11-22  Stake conference   unassigned    0 songs
       TABLE
     end
 

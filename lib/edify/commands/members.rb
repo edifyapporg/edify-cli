@@ -14,8 +14,9 @@ module Edify
       desc "search QUERY", "Find members by name"
       long_desc <<~DESC
         Finds members of your unit whose name contains every word of QUERY, in any order and ignoring case. Names are
-        recorded as "Last, First", so `edify members search jane smith` finds "Smith, Jane". Shows name, gender and
-        age group only.
+        recorded as "Last, First", so `edify members search jane smith` finds "Smith, Jane". Shows name, gender, age
+        group and, while a member's speaking invitations are paused, the pause's last day; `--json` also gives when
+        the pause was set and by whom.
       DESC
       option :limit, type: :numeric, desc: "Most members to list (1-100, default 25)"
       option :json, type: :boolean, default: false, desc: "Print the API's JSON instead of a table"
@@ -29,8 +30,8 @@ module Edify
         members = body.fetch("members")
         return say("No members match \"#{body['query']}\".") if members.empty?
 
-        rows = members.map { |m| [m["name"], m["gender"], m["group"]] }
-        say Table.render(%w[NAME GENDER GROUP], rows)
+        rows = members.map { |m| [m["name"], m["gender"], m["group"], m["paused_until"]] }
+        say Table.render(%w[NAME GENDER GROUP PAUSED_UNTIL], rows)
       end
 
       desc "pause NAME", "Pause a member's speaking invitations (shows a preview unless --commit)"

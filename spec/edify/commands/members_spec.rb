@@ -5,8 +5,10 @@ RSpec.describe Edify::Commands::Members do
     {
       query: "jane smith", limit: 25,
       members: [
-        { name: "Smith, Jane", gender: "female", group: "adult" },
-        { name: "Smithson, Jane Ann", gender: "female", group: "youth" },
+        { name: "Smith, Jane", gender: "female", group: "adult", paused_until: "2027-06-30",
+          paused_on: "2026-12-01", paused_by: "Bishop Young" },
+        { name: "Smithson, Jane Ann", gender: "female", group: "youth", paused_until: nil, paused_on: nil,
+          paused_by: nil },
       ]
     }
   end
@@ -14,7 +16,7 @@ RSpec.describe Edify::Commands::Members do
   before { Edify::Config.new.save(url: url, token: "edify_good") }
 
   describe "members search" do
-    it "joins the words into one query and prints a table" do
+    it "joins the words into one query and prints a table, with the last day of any pause" do
       stub_request(:get, "#{endpoint}?q=jane+smith").with(headers: { "Authorization" => "Bearer edify_good" })
                                                     .to_return(status: 200, body: body.to_json)
 
@@ -22,8 +24,8 @@ RSpec.describe Edify::Commands::Members do
 
       expect([status, err]).to eq([0, ""])
       expect(out).to eq(<<~TABLE)
-        NAME                GENDER  GROUP
-        Smith, Jane         female  adult
+        NAME                GENDER  GROUP  PAUSED_UNTIL
+        Smith, Jane         female  adult  2027-06-30
         Smithson, Jane Ann  female  youth
       TABLE
     end

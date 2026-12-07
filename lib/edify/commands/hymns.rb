@@ -13,7 +13,8 @@ module Edify
         find the hymns whose title has each of them, or a word starting with it, in any order and ignoring case and
         punctuation, so `edify hymns search firm found` finds "How Firm a Foundation". A title as Edify stores it,
         ending in its number, finds that hymn. With no words, lists the hymnbook; `--limit 1000` lists all of it. Some
-        titles have more than one number, so check the number before using it in `edify songs set`.
+        titles have more than one number, so check the number before using it in `edify songs set`. LAST_SUNG is the
+        date of your unit's last meeting, up to today, that sang the hymn, not counting prelude or postlude.
       DESC
       option :limit, type: :numeric, desc: "Most hymns to list (at least 1, default 50)"
       option :json, type: :boolean, default: false, desc: "Print the API's JSON instead of a table"
@@ -25,7 +26,8 @@ module Edify
         hymns = body.fetch("hymns")
         return say(body["query"] ? "No hymns match \"#{body['query']}\"." : "No hymns found.") if hymns.empty?
 
-        say Table.render(%w[NUMBER TITLE], hymns.map { |h| [h["number"], h["title"]] })
+        rows = hymns.map { |h| [h["number"], h["title"], h["last_sung"] || "never"] }
+        say Table.render(%w[NUMBER TITLE LAST_SUNG], rows)
       end
     end
   end
