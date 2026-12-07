@@ -9,6 +9,14 @@ module Edify
       ].freeze
       CREATE_FORBIDDEN = "Creating meetings needs a bishopric, clerk or music role in Edify.".freeze
       DELETE_FORBIDDEN = "Deleting meetings needs a bishopric or clerk role in Edify.".freeze
+      UPDATE_FORBIDDEN = "Changing a meeting needs a bishopric, clerk or music role in Edify, and changing its " \
+                         "scheduler needs a bishopric or clerk role.".freeze
+      # The options `meetings update` takes for who takes part, as the API names them.
+      CONTRIBUTORS = {
+        presider: "Who presides", conductor: "Who conducts", chorister: "Who leads the music",
+        organist: "Who plays the organ", opening_prayer: "Who gives the opening prayer",
+        closing_prayer: "Who gives the closing prayer"
+      }.freeze
 
       def self.exit_on_failure?
         true
@@ -71,6 +79,34 @@ module Edify
         meeting = { date: date, meeting_type: options[:type], scheduler: options[:scheduler] }.compact
         body = api_write(:post, "meetings", meeting, messages: { "forbidden" => CREATE_FORBIDDEN })
         print_write(body)
+      end
+
+      desc "update DATE", "Change a meeting's type, scheduler or who takes part (shows a preview unless --commit)"
+      long_desc <<~DESC
+        Changes your unit's meeting on DATE (YYYY-MM-DD). Only the options given change: --type, --scheduler, and who
+        presides, conducts, leads the music, plays the organ and prays, by name (an empty name, such as
+        --organist "", clears one). --scheduler takes "me", "unassigned" or a bishopric member's name; an unknown name
+        is refused with a list of the names Edify accepts. The date can't change.
+
+        Bishopric, clerk and music leaders can change a meeting; only the bishopric and clerks can change its
+        scheduler, so a request from a music leader that includes --scheduler changes nothing.
+
+        Without --commit, nothing is saved: the command shows what would change.
+      DESC
+      option :type, enum: MEETING_TYPES, desc: "The kind of meeting"
+      option :scheduler, desc: 'Who finds the speakers: "me", "unassigned" or a bishopric member\'s name'
+      CONTRIBUTORS.each { |name, desc| option name, desc: "#{desc} (\"\" to clear)" }
+      option :commit, **COMMIT_OPTION
+      option :json, **JSON_OPTION
+      def update(date)
+        check_date!(:date, date)
+        fields = options.slice("type", "scheduler", *CONTRIBUTORS.keys.map(&:to_s))
+        raise Thor::Error, "Give at least one field to change, such as --type or --organist." if fields.empty?
+
+        changes = fields.to_h { |key, value| [key == "type" ? :meeting_type : key.to_sym, value] }
+        messages = { "forbidden" => UPDATE_FORBIDDEN,
+                     "not_found" => "No meeting on #{date}. Create it with `edify meetings create`." }
+        print_write(api_write(:patch, "meetings/#{date}", changes, messages: messages))
       end
 
       desc "delete DATE", "Delete a meeting and its songs (shows a preview unless --commit)"

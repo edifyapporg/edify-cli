@@ -53,7 +53,7 @@ module Edify
           say(body["dry_run"] ? "Preview (nothing changed yet):" : "Done:")
           changes.each { say "  #{change_line(it)}" }
         end
-        meeting = body.fetch("meeting")
+        meeting = body["meeting"]
         if meeting
           say ""
           print_meeting(meeting)
@@ -66,7 +66,8 @@ module Edify
         before = describe(record, change["before"])
         after = describe(record, change["after"])
         line = case change["action"]
-               when "update" then "Change #{record}: #{before} -> #{after}"
+               when "update"
+                 record == "meeting" ? meeting_change(change) : "Change #{record}: #{before} -> #{after}"
                when "create" then "Add #{record}: #{after}"
                else "Remove #{record}: #{before}"
                end
@@ -84,6 +85,24 @@ module Edify
       def hymns_search_command(title)
         words = title.to_s.downcase.gsub(APOSTROPHES, "").gsub(/[^[:alnum:]]+/, " ").strip
         "edify hymns search #{words}".strip
+      end
+
+      # A changed meeting, one line per field that changes, since a change to a contributor alone would otherwise
+      # look the same before and after.
+      def meeting_change(change)
+        before = meeting_fields(change["before"])
+        after = meeting_fields(change["after"])
+        lines = after.filter_map do |label, value|
+          "\n    #{label}: #{before[label]} -> #{value}" unless before[label] == value
+        end
+        "Change meeting #{change.dig('after', 'date')}:#{lines.join}"
+      end
+
+      # @return [Hash{String => String}] a meeting's type, scheduler and contributors, by label
+      def meeting_fields(meeting)
+        contributors = meeting.fetch("contributors", {})
+        { "Type" => humanize(meeting["meeting_type"]), "Scheduler" => meeting["scheduler"] || "unassigned",
+          **CONTRIBUTOR_LABELS.to_h { |key, label| [label, contributors[key] || "(none)"] } }
       end
 
       def describe(record, fields)
