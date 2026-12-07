@@ -146,6 +146,8 @@ $ edify meetings create 2026-12-06 --type testimony_meeting
 $ edify meetings update 2026-12-06 --conductor "Brother Example" --organist ""
 $ edify talks add --meeting 2026-12-13 --speaker "Smith, Jane" --topic "Gratitude"
 $ edify talks update --meeting 2026-12-13 --position 2 --speaker "Jones, Sam" --new-speaker "Lee, Ann"
+$ edify talks move --meeting 2026-12-13 --position 3 --speaker "Lee, Ann" --new-position 1
+$ edify talks move --meeting 2026-12-13 --position 1 --speaker "Lee, Ann" --new-date 2026-12-20
 $ edify talks remove --meeting 2026-12-13 --position 2 --speaker "Lee, Ann" --commit
 $ edify songs set --meeting 2026-12-13 --opening 2 --sacrament 169 --closing "Called to Serve"
 $ edify songs set --meeting 2026-12-13 --prelude 1001 "Air on the G String" --musical-number none
@@ -156,7 +158,8 @@ $ edify meetings delete 2026-12-06
 - **`meetings update DATE`** changes only the options given: `--type`, `--scheduler`, and who takes part, by name: `--presider`, `--conductor`, `--chorister`, `--organist`, `--opening-prayer` and `--closing-prayer`. An empty name (`--organist ""`) clears one. The preview lists each field that would change. Needs a bishopric, clerk or music role; changing `--scheduler` needs a bishopric or clerk role.
 - **`meetings delete DATE`** deletes the meeting with its songs, and the preview lists each one. A meeting with talks can't be deleted: remove them first with `talks remove`. Needs a bishopric or clerk role.
 - **`talks add`** puts the speaker at the end of the program. The preview warns when the name matches no member, or several. Talks need a bishopric or clerk role.
-- **`talks update`** and **`talks remove`** name a talk by `--position` and the speaker now there (`--speaker`), as `edify meetings show` lists them. If someone else is in that position now, nothing changes and the error shows who is. `update` changes only the options given, and `--topic ""` empties a topic.
+- **`talks update`**, **`talks move`** and **`talks remove`** name a talk by `--position` and the speaker now there (`--speaker`), as `edify meetings show` lists them. If someone else is in that position now, nothing changes and the error shows who is. `update` changes only the options given, and `--topic ""` empties a topic.
+- **`talks move`** takes `--new-position` to move a talk within its meeting, and the talks in between shift one place. With `--new-date`, the talk moves with its speaker, topic and purpose to that date's meeting, at `--new-position` or at the end, and the talks left behind move up. That meeting must exist, and a speaker who already has a talk there is refused.
 - **`songs set`** takes `--prelude`, `--opening`, `--sacrament`, `--congregational`, `--musical-number`, `--closing` and `--postlude`.
   - Each option takes a hymn number, a title, several of either in program order, or `none` to remove that type's songs.
   - For `--opening`, `--sacrament`, `--congregational` and `--closing`, a hymn's whole title is stored with its number ("how firm a foundation" becomes "How Firm a Foundation #85"). The preview notes a title that matches no hymn, or several, stores it as given, and gives the `edify hymns search` command that finds its number. Titles for `--prelude`, `--musical-number` and `--postlude` are always stored as given.
@@ -175,7 +178,7 @@ The meeting must exist before talks or songs can be added; create it with `edify
 ## For scripts and coding agents
 
 - Every data command takes `--json`, which prints the API's response unchanged.
-- Write commands send `dry_run: true` unless given `--commit`, so a script or agent can show the preview and commit only after a person confirms. Repeating a committed command is safe: it changes nothing, or it's refused. `meetings create` is refused because the date has a meeting now, `meetings delete` because it doesn't, and `talks remove` because the speaker named is no longer in that position.
+- Write commands send `dry_run: true` unless given `--commit`, so a script or agent can show the preview and commit only after a person confirms. Repeating a committed command is safe: it changes nothing, or it's refused. `meetings create` is refused because the date has a meeting now, `meetings delete` because it doesn't, and `talks move` and `talks remove` because the speaker named is no longer in that position.
 - `EDIFY_TOKEN` (and `EDIFY_URL`, if not the production server) override the saved login, so a script can run without `edify login`.
 - Errors go to stderr with exit status 1. The message is the API's own, for example `months must be a whole number from 1 to 120.`
 

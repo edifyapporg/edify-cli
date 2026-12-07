@@ -157,6 +157,109 @@ RSpec.describe Edify::Commands::Writes do
     end
   end
 
+  describe "talks move" do
+    let(:path) { "meetings/2026-12-06/talks/2/move" }
+
+    def moved(before, after)
+      { action: "update", record: "talk", before: { position: 2, speaker: "Example, Bravo", purpose: nil, topic: nil,
+                                                    **before },
+        after: { position: 2, speaker: "Example, Bravo", purpose: nil, topic: nil, **after } }
+    end
+
+    it "sends the current speaker and the new place as a dry run" do
+      change = moved({ date: "2026-12-06" }, { date: "2026-12-06", position: 1 })
+      stub_request(:post, "#{api}/#{path}").to_return(answer(dry_run: true, changes: [change]))
+
+      out, _err, status = run_cli("talks", "move", "--meeting", "2026-12-06", "--position", "2",
+                                  "--speaker", "Example, Bravo", "--new-position", "1")
+
+      expect(status).to eq(0)
+      expect(sent(:post, path, { speaker: "Example, Bravo", new_position: 1, dry_run: true })).to have_been_made
+      expect(out).to include("  Change talk: 2. Example, Bravo -> 1. Example, Bravo\n")
+    end
+
+    it "shows both dates for a move to another meeting" do
+      change = moved({ date: "2026-12-06" }, { date: "2026-12-13", position: 1 })
+      stub_request(:post, "#{api}/#{path}").to_return(answer(dry_run: false, changes: [change]))
+
+      out, _err, _status = run_cli("talks", "move", "--meeting", "2026-12-06", "--position", "2",
+                                   "--speaker", "Example, Bravo", "--new-date", "2026-12-13", "--new-position", "1",
+                                   "--commit")
+
+      expect(sent(:post, path, { speaker: "Example, Bravo", new_position: 1, new_date: "2026-12-13",
+                                 dry_run: false })).to have_been_made
+      expect(out).to start_with("Done:\n  Change talk: 2026-12-06 #2. Example, Bravo -> 2026-12-13 #1. Example, Bravo\n")
+    end
+
+    it "leaves out new_position when only --new-date is given, so the talk goes at the end" do
+      stub_request(:post, "#{api}/#{path}").to_return(answer(dry_run: true, changes: []))
+
+      out, _err, _status = run_cli("talks", "move", "--meeting", "2026-12-06", "--position", "2",
+                                   "--speaker", "Example, Bravo", "--new-date", "2026-12-13")
+
+      expect(sent(:post, path, { speaker: "Example, Bravo", new_date: "2026-12-13", dry_run: true })).to have_been_made
+      expect(out).to start_with("Nothing to change: the meeting is already that way.\n")
+    end
+
+    it "asks for a new place before calling the API" do
+      _out, err, status = run_cli("talks", "move", "--meeting", "2026-12-06", "--position", "2",
+                                  "--speaker", "Example, Bravo")
+
+      expect(status).to eq(1)
+      expect(err.strip).to eq("Give --new-position, --new-date or both.")
+      expect(a_request(:post, /move/)).not_to have_been_made
+    end
+
+    it "checks --new-position and --new-date before calling the API" do
+      _out, position_err, _status = run_cli("talks", "move", "--meeting", "2026-12-06", "--position", "2",
+                                            "--speaker", "Example, Bravo", "--new-position", "0")
+      _out, date_err, _status = run_cli("talks", "move", "--meeting", "2026-12-06", "--position", "2",
+                                        "--speaker", "Example, Bravo", "--new-date", "Dec 13")
+
+      expect(position_err.strip).to eq("--new-position must be a whole number from 1.")
+      expect(date_err.strip).to eq("--new-date must be a date written as YYYY-MM-DD.")
+      expect(a_request(:post, /move/)).not_to have_been_made
+    end
+
+    it "shows the talk now in that position when the view is stale" do
+      stub_request(:post, "#{api}/#{path}").to_return(
+        status: 409, body: { error: { code: "conflict", message: "Position 2 is Lee, Ann's talk, not Example, Bravo's.",
+                                      talk: { position: 2, speaker: "Lee, Ann", purpose: nil, topic: nil } } }.to_json
+      )
+
+      _out, err, status = run_cli("talks", "move", "--meeting", "2026-12-06", "--position", "2",
+                                  "--speaker", "Example, Bravo", "--new-position", "1")
+
+      expect(status).to eq(1)
+      expect(err).to eq("Position 2 is Lee, Ann's talk, not Example, Bravo's.\nNow in position 2: Lee, Ann\n")
+    end
+
+    it "explains a role that can't move talks" do
+      stub_request(:post, "#{api}/#{path}").to_return(
+        status: 403, body: { error: { code: "forbidden", message: "Your role does not have access to this." } }.to_json
+      )
+
+      _out, err, _status = run_cli("talks", "move", "--meeting", "2026-12-06", "--position", "2",
+                                   "--speaker", "Example, Bravo", "--new-position", "1")
+
+      expect(err.strip).to eq("Changing talks needs a bishopric or clerk role in Edify.")
+    end
+
+    [[404, "not_found", "The ward has no meeting on 2026-12-13. Create the meeting first, with its meeting type."],
+     [422, "invalid_request", "Example, Bravo already has a talk on 2026-12-13, so it isn't moved there."]]
+      .each do |status, code, message|
+      it "shows Edify's #{status} refusal" do
+        stub_request(:post, "#{api}/#{path}")
+          .to_return(status: status, body: { error: { code: code, message: message } }.to_json)
+
+        _out, err, _status = run_cli("talks", "move", "--meeting", "2026-12-06", "--position", "2",
+                                     "--speaker", "Example, Bravo", "--new-date", "2026-12-13")
+
+        expect(err.strip).to eq(message)
+      end
+    end
+  end
+
   describe "talks remove" do
     it "sends a dry run naming the current speaker" do
       change = { action: "destroy", record: "talk", after: nil,

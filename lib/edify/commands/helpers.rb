@@ -46,7 +46,8 @@ module Edify
       def check_date!(name, value)
         return if value.to_s.match?(ISO_DATE_PATTERN)
 
-        raise Thor::Error, "#{name == :date ? 'DATE' : "--#{name}"} must be a date written as YYYY-MM-DD."
+        raise Thor::Error,
+              "#{name == :date ? 'DATE' : "--#{name.to_s.tr('_', '-')}"} must be a date written as YYYY-MM-DD."
       end
 
       def print_json(body)
