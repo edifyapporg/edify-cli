@@ -141,7 +141,7 @@ Needs a bishopric or clerk role, the same roles that see the Talks page in Edify
 
 ### Making changes: meetings, talks, songs and pauses
 
-These commands change your unit's meetings, and pause members' speaking invitations. **Each one only shows a preview unless you add `--commit`**: what would change, then the meeting as it would look (a pause shows only the change). Run the same command again with `--commit` to make the change. They need a token with read and write access, created in Edify under **Settings > API Tokens**. A read-only token is refused with a message saying so.
+These commands change your unit's meetings, and pause members' speaking invitations. **Each one only shows a preview unless you add `--commit`**: what would change, then the meeting as it would look. A deletion or a pause shows only the changes. Run the same command again with `--commit` to make the change. They need a token with read and write access, created in Edify under **Settings > API Tokens**. A read-only token is refused with a message saying so.
 
 ```sh
 $ edify meetings create 2026-12-06 --type testimony_meeting
@@ -169,7 +169,6 @@ $ edify members resume "Smith, Jane"
   - For `--opening`, `--sacrament`, `--congregational` and `--closing`, a hymn's whole title is stored with its number ("how firm a foundation" becomes "How Firm a Foundation #85"). The preview notes a title that matches no hymn, or several, stores it as given, and gives the `edify hymns search` command that finds its number. Titles for `--prelude`, `--musical-number` and `--postlude` are always stored as given.
   - A value replaces every song of its type, and types not given stay as they are.
   - Needs a bishopric or music role.
-
 - **`members pause NAME --until DATE`** pauses a member's speaking invitations, as the buttons on a member's page in Edify do: the member is left out of `speakers stale` until the pause ends. NAME is one argument, written as `members search` shows it, in quotes. `--until` is the pause's last day: after today and at most two years ahead. **`members resume NAME`** ends a pause. Both need a bishopric role.
 
 The meeting must exist before talks or songs can be added; create it with `edify meetings create`. Every write command takes `--json`.
@@ -186,7 +185,7 @@ The meeting must exist before talks or songs can be added; create it with `edify
 - Every data command takes `--json`, which prints the API's response unchanged.
 - Write commands send `dry_run: true` unless given `--commit`, so a script or agent can show the preview and commit only after a person confirms. Repeating a committed command is safe: it changes nothing, or it's refused. `meetings create` is refused because the date has a meeting now, `meetings delete` because it doesn't, and `talks move` and `talks remove` because the speaker named is no longer in that position. Repeating `members pause` or `members resume` changes nothing.
 - `EDIFY_TOKEN` (and `EDIFY_URL`, if not the production server) override the saved login, so a script can run without `edify login`.
-- Errors go to stderr with exit status 1. The message is the API's own, for example `months must be a whole number from 1 to 120.`
+- Errors go to stderr with exit status 1. The message is usually the API's own, for example `months must be a whole number from 1 to 120.` A few are reworded in the CLI's terms, such as which roles a command needs, or `--until` for the API's `paused_until`.
 
 ## Security
 
