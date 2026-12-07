@@ -139,7 +139,7 @@ Needs a bishopric or clerk role, the same roles that see the Talks page in Edify
 
 ### Making changes: meetings, talks and songs
 
-These commands change your unit's meetings. **Each one only shows a preview unless you add `--commit`**: what would change, then the meeting as it would look. Run the same command again with `--commit` to save it. They need a token with read and write access, created in Edify under **Settings > API Tokens**. A read-only token is refused with a message saying so.
+These commands change your unit's meetings. **Each one only shows a preview unless you add `--commit`**: what would change, then the meeting as it would look. Run the same command again with `--commit` to make the change. They need a token with read and write access, created in Edify under **Settings > API Tokens**. A read-only token is refused with a message saying so.
 
 ```sh
 $ edify meetings create 2026-12-06 --type testimony_meeting

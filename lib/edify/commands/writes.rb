@@ -8,7 +8,7 @@ module Edify
 
       # The options every write command takes: `option :commit, **COMMIT_OPTION`.
       COMMIT_OPTION = { type: :boolean, default: false,
-                        desc: "Save the change; without it, only show a preview" }.freeze
+                        desc: "Make the change; without it, only show a preview" }.freeze
       JSON_OPTION = { type: :boolean, default: false, desc: "Print the API's JSON instead of the summary" }.freeze
       READ_ONLY = "This API token can only read, so it can't change anything. Create a token with read and write " \
                   "access in Edify under Settings > API Tokens, then run `edify login` with it.".freeze
@@ -49,7 +49,7 @@ module Edify
         if changes.empty?
           say "Nothing to change: the meeting is already that way."
         else
-          say(body["dry_run"] ? "Preview (nothing saved yet):" : "Saved:")
+          say(body["dry_run"] ? "Preview (nothing changed yet):" : "Done:")
           changes.each { say "  #{change_line(it)}" }
         end
         meeting = body.fetch("meeting")
@@ -57,7 +57,7 @@ module Edify
           say ""
           print_meeting(meeting)
         end
-        say "\nRun the same command with --commit to save." if body["dry_run"] && changes.any?
+        say "\nRun the same command with --commit to make these changes." if body["dry_run"] && changes.any?
       end
 
       def change_line(change)
