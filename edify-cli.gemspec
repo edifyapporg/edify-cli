@@ -5,9 +5,9 @@ Gem::Specification.new do |spec|
   spec.version = Edify::VERSION
   spec.authors = ["Mark Oveson"]
   spec.summary = "Command-line client for the Edify API"
-  spec.description = "Ask an Edify server about speakers, music and meetings from the command line, and plan " \
-                     "meetings, talks and songs, using a personal access token. Changes are previewed unless " \
-                     "given --commit. Readable tables by default, JSON with --json."
+  spec.description = "Ask an Edify server about speakers, music and meetings from the command line, plan " \
+                     "meetings, talks and songs, and pause speaking invitations, using a personal access token. " \
+                     "Changes are previewed unless given --commit. Readable tables by default, JSON with --json."
   spec.homepage = "https://github.com/edifyapporg/edify-cli"
   spec.license = "MIT"
   spec.required_ruby_version = ">= 4.0"

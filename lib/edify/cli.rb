@@ -88,13 +88,13 @@ module Edify
     desc "hymns SUBCOMMAND", "Look up hymns in the hymnbook"
     subcommand "hymns", Commands::Hymns
 
-    desc "meetings SUBCOMMAND", "List, show, create and delete meetings"
+    desc "meetings SUBCOMMAND", "List, show, create, change and delete meetings"
     subcommand "meetings", Commands::Meetings
 
-    desc "members SUBCOMMAND", "Find members"
+    desc "members SUBCOMMAND", "Find members, and pause their speaking invitations"
     subcommand "members", Commands::Members
 
-    desc "talks SUBCOMMAND", "List, add, change and remove talks"
+    desc "talks SUBCOMMAND", "List, add, change, move and remove talks"
     subcommand "talks", Commands::Talks
 
     URL_SOURCES = { env: "from EDIFY_URL", saved: "from the saved login", default: "the default" }.freeze
