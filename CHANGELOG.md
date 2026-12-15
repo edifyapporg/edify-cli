@@ -4,7 +4,7 @@ All notable changes to edify-cli are recorded here. The format follows [Keep a C
 
 ## [Unreleased]
 
-## [0.7.0] - 2026-12-07
+## [0.7.0] - 2026-12-15
 
 ### Added
 
