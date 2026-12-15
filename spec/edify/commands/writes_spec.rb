@@ -260,6 +260,54 @@ RSpec.describe Edify::Commands::Writes do
     end
   end
 
+  describe "Edify's talk refusals, in the CLI's terms" do
+    def refuse(method, path, status, code, message, **details)
+      stub_request(method, "#{api}/#{path}")
+        .to_return(status: status, body: { error: { code: code, message: message, **details } }.to_json)
+    end
+
+    it "says which command shows the meeting's talks as they are now" do
+      refuse(:delete, "meetings/2026-12-06/talks/2", 409, "conflict",
+             "Position 2 is Lee, Ann's talk, not Example, Bravo's. Get the meeting again to see its talks as they " \
+             "are now.", talk: { position: 2, speaker: "Lee, Ann", purpose: nil, topic: nil })
+
+      _out, err, _status = run_cli("talks", "remove", "--meeting", "2026-12-06", "--position", "2",
+                                   "--speaker", "Example, Bravo")
+
+      expect(err).to eq("Position 2 is Lee, Ann's talk, not Example, Bravo's. Run `edify meetings show 2026-12-06` " \
+                        "to see its talks as they are now.\nNow in position 2: Lee, Ann\n")
+    end
+
+    it "names --new-position" do
+      refuse(:post, "meetings/2026-12-06/talks/2/move", 422, "invalid_request",
+             "new_position must be a whole number from 1 to 2, the number of talks in the meeting.")
+
+      _out, err, _status = run_cli("talks", "move", "--meeting", "2026-12-06", "--position", "2",
+                                   "--speaker", "Example, Bravo", "--new-position", "5")
+
+      expect(err.strip).to eq("--new-position must be a whole number from 1 to 2, the number of talks in the meeting.")
+    end
+
+    it "names --new-speaker" do
+      refuse(:patch, "meetings/2026-12-06/talks/2", 422, "invalid_request", "new_speaker must be the new speaker's name.")
+
+      _out, err, _status = run_cli("talks", "update", "--meeting", "2026-12-06", "--position", "2",
+                                   "--speaker", "Example, Bravo", "--new-speaker", "")
+
+      expect(err.strip).to eq("--new-speaker must be the new speaker's name.")
+    end
+
+    it "names --speaker" do
+      refuse(:patch, "meetings/2026-12-06/talks/2", 422, "invalid_request",
+             "speaker must name the talk's current speaker, so the right talk changes.")
+
+      _out, err, _status = run_cli("talks", "update", "--meeting", "2026-12-06", "--position", "2",
+                                   "--speaker", "", "--topic", "Hope")
+
+      expect(err.strip).to eq("--speaker must name the talk's current speaker, so the right talk changes.")
+    end
+  end
+
   describe "talks remove" do
     it "sends a dry run naming the current speaker" do
       change = { action: "destroy", record: "talk", after: nil,

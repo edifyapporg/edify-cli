@@ -27,11 +27,14 @@ module Edify
       # @param method [Symbol] :post, :put, :patch or :delete
       # @param body [Hash] the write's parameters; dry_run is added
       # @param messages [Hash{String => String}] messages to show instead of the API's own, by error code
+      # @param rewords [Hash{Regexp, String => String}] replacements that put the API's messages, written for API and
+      #   MCP clients, in the CLI's terms, e.g. { /\Anew_position\b/ => "--new-position" }
       # @return [Hash] the API's response body
-      def api_write(method, path, body, messages: {})
+      def api_write(method, path, body, messages: {}, rewords: {})
         client.write(method, path, body.merge(dry_run: !options[:commit]))
       rescue Client::Error => e
-        raise Thor::Error, write_error_message(e, messages)
+        message = write_error_message(e, messages)
+        raise Thor::Error, rewords.reduce(message) { |text, (api_terms, cli_terms)| text.sub(api_terms, cli_terms) }
       end
 
       def write_error_message(error, messages)
@@ -107,7 +110,10 @@ module Edify
 
       def unchanged(body)
         pause = body["pause"]
-        pause ? "#{pause['member']} is already #{pause_state(pause)}" : "the meeting is already that way"
+        return "the meeting is already that way" unless pause
+
+        member = pause["member"]
+        pause["paused_until"] ? "#{member} is already #{pause_state(pause)}" : "#{member} isn't paused"
       end
 
       def pause_change(change)

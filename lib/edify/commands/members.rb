@@ -70,11 +70,9 @@ module Edify
 
       # Edify's messages name the API's field and the MCP tool, so they are put in the CLI's terms.
       def pause_write(name, paused_until)
-        messages = { "forbidden" => PAUSE_FORBIDDEN }
-        api_write(:post, "members/pause", { member: name, paused_until: paused_until }, messages: messages)
-      rescue Thor::Error => e
-        raise Thor::Error,
-              e.message.sub(/\Apaused_until/, "--until").sub("Use search_members", "Use `edify members search`")
+        rewords = { /\Apaused_until\b/ => "--until", "Use search_members" => "Use `edify members search`" }
+        api_write(:post, "members/pause", { member: name, paused_until: paused_until },
+                  messages: { "forbidden" => PAUSE_FORBIDDEN }, rewords: rewords)
       end
     end
   end

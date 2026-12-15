@@ -142,7 +142,7 @@ RSpec.describe Edify::Commands::Members do
 
       out, _err, _status = run_cli("members", "resume", "Example, Jane")
 
-      expect(out).to eq("Nothing to change: Example, Jane is already not paused.\n")
+      expect(out).to eq("Nothing to change: Example, Jane isn't paused.\n")
     end
 
     it "prints the API's JSON with --json" do
