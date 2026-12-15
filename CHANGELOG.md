@@ -4,6 +4,11 @@ All notable changes to edify-cli are recorded here. The format follows [Keep a C
 
 ## [Unreleased]
 
+### Changed
+
+- Edify's refusals of `talks update`, `talks move` and `talks remove` name the CLI's options (`--new-position`, `--new-speaker`, `--speaker`) instead of the API's parameters, and a talk that has changed since you looked says to run `edify meetings show DATE` (#47).
+- Resuming a member who isn't paused says "isn't paused" instead of "is already not paused" (#47).
+
 ## [0.7.0] - 2026-12-15
 
 ### Added

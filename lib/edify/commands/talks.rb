@@ -146,7 +146,13 @@ module Edify
       end
 
       def talk_write(method, path, body)
-        api_write(method, path, body, messages: { "forbidden" => WRITE_FORBIDDEN })
+        api_write(method, path, body, messages: { "forbidden" => WRITE_FORBIDDEN }, rewords: talk_rewords)
+      end
+
+      # Edify's refusals name the API's parameters, and its conflict message says to get the meeting again.
+      def talk_rewords
+        { /\Anew_position\b/ => "--new-position", /\Anew_speaker\b/ => "--new-speaker", /\Aspeaker\b/ => "--speaker",
+          "Get the meeting again" => "Run `edify meetings show #{options[:meeting]}`" }
       end
 
       def shorten(text)
