@@ -4,6 +4,8 @@ All notable changes to edify-cli are recorded here. The format follows [Keep a C
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-15
+
 ### Changed
 
 - Edify's refusals of `talks update`, `talks move` and `talks remove` name the CLI's options (`--new-position`, `--new-speaker`, `--speaker`) instead of the API's parameters, and a talk that has changed since you looked says to run `edify meetings show DATE` (#47).
@@ -88,7 +90,8 @@ All notable changes to edify-cli are recorded here. The format follows [Keep a C
 - `--json` on data commands, `EDIFY_TOKEN` and `EDIFY_URL` overrides, and API errors on stderr with exit status 1 (#2, #3).
 - The login is saved with owner-only permissions, and the token is sent only over HTTPS, except to localhost (#2).
 
-[Unreleased]: https://github.com/edifyapporg/edify-cli/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/edifyapporg/edify-cli/compare/v0.7.1...HEAD
+[0.7.1]: https://github.com/edifyapporg/edify-cli/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/edifyapporg/edify-cli/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/edifyapporg/edify-cli/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/edifyapporg/edify-cli/compare/v0.4.0...v0.5.0
