@@ -47,19 +47,28 @@ To stop using a token, run `edify logout` to remove the saved login, then revoke
 Members of your unit who have not spoken in sacrament meeting recently, longest-waiting first. Members already scheduled to speak, and members whose invitations are paused, are left out.
 
 ```sh
-$ edify speakers stale --months 12 --group youth
-Not spoken since 2025-11-23, the last 12 months (youth only):
-NAME         GENDER  GROUP  LAST_TALK
-Roe, Samuel  male    youth  never
-Poe, Ada     female  youth  2024-06-02
+$ edify speakers stale --months 12 --group deacons,gatherers_of_light
+Not spoken since 2025-11-23, the last 12 months (deacons,gatherers_of_light only):
+NAME         GENDER  GROUP  BAND                LAST_TALK
+Roe, Samuel  male    youth  deacons             never
+Poe, Ada     female  youth  gatherers_of_light  2024-06-02
 ```
 
 | Option | Meaning |
 |---|---|
 | `--months N` | How many months counts as stale, 1 to 120 (default 12) |
 | `--limit N` | Most members to list, 1 to 200 (default 25) |
-| `--group G` | Only `primary`, `youth` or `adult` |
+| `--group G` | Only these age groups or bands, separated by commas (see below) |
 | `--json` | Print the API's JSON instead of a table |
+
+`--group` takes any of these, or several separated by commas:
+
+- an age group: `primary`, `youth` or `adult`
+- a quorum or class: `deacons`, `teachers`, `priests`, `builders_of_faith`, `messengers_of_hope` or `gatherers_of_light`
+- young adults: `young_adults_18_24`, `young_adults_25_29`, or `young_adults` for both
+- a decade from `30s` up, such as `70s`
+
+Youth bands go by the age a member turns this year, and members become adults on June 1 of the year they turn 18. `BAND` shows each member's band: a quorum or class, a young adult band, or a decade. Edify checks `--group`, and an unknown value is refused with a message listing the values it accepts.
 
 Needs a bishopric or clerk role in Edify.
 
@@ -114,11 +123,11 @@ Finds members of your unit whose name contains every word of QUERY, in any order
 
 ```sh
 $ edify members search jane smith
-NAME         GENDER  GROUP  PAUSED_UNTIL
-Smith, Jane  female  adult  2027-06-30
+NAME         GENDER  GROUP  BAND  PAUSED_UNTIL
+Smith, Jane  female  adult  40s   2027-06-30
 ```
 
-Shows name, gender and age group, and `PAUSED_UNTIL`, the last day of a pause on the member's speaking invitations, while one is in effect (blank otherwise). `--json` also gives `paused_on` and `paused_by`, when the pause was set and by whom. Pause and resume invitations with `members pause` and `members resume`. `--limit N` (1 to 100, default 25) and `--json` work as elsewhere. Needs a bishopric or clerk role, the same roles that see the Members page in Edify.
+Shows name, gender, age group and band (as in `speakers stale`), and `PAUSED_UNTIL`, the last day of a pause on the member's speaking invitations, while one is in effect (blank otherwise). `--json` also gives `paused_on` and `paused_by`, when the pause was set and by whom. Pause and resume invitations with `members pause` and `members resume`. `--limit N` (1 to 100, default 25) and `--json` work as elsewhere. Needs a bishopric or clerk role, the same roles that see the Members page in Edify.
 
 ### `edify talks list`
 

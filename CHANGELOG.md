@@ -4,6 +4,11 @@ All notable changes to edify-cli are recorded here. The format follows [Keep a C
 
 ## [Unreleased]
 
+### Added
+
+- `edify speakers stale --group` takes age bands as well as age groups: quorums and classes (`deacons`, `gatherers_of_light`, ...), young adults (`young_adults_18_24`, `young_adults_25_29`, `young_adults`) and decades from `30s` up. Several can be given, separated by commas. Edify checks the value, so the CLI no longer limits it to `primary`, `youth` and `adult` (#50).
+- `edify speakers stale` and `edify members search` show each member's band in a `BAND` column (#50).
+
 ## [0.7.1] - 2026-12-15
 
 ### Changed

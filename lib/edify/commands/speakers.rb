@@ -11,11 +11,16 @@ module Edify
       long_desc <<~DESC
         Lists members of your unit who have not spoken in sacrament meeting for --months months, or never have,
         longest-waiting first. Members already scheduled to speak, and members whose invitations are paused, are
-        left out. Shows names, gender, age group and last-talk dates only.
+        left out. Shows names, gender, age group, band and last-talk dates only.
+
+        --group narrows the list to an age group (primary, youth or adult); a quorum or class (deacons, teachers,
+        priests, builders_of_faith, messengers_of_hope, gatherers_of_light); young adults (young_adults_18_24,
+        young_adults_25_29, or young_adults for both); or a decade from 30s up, such as 70s. Separate several with
+        commas: --group deacons,gatherers_of_light. Edify checks the value, so new bands work without a CLI update.
       DESC
       option :months, type: :numeric, desc: "How many months counts as stale (1-120, default 12)"
       option :limit, type: :numeric, desc: "Most members to list (1-200, default 25)"
-      option :group, enum: %w[primary youth adult], desc: "Only this age group"
+      option :group, desc: "Only these age groups or bands, separated by commas, e.g. deacons,70s"
       option :json, type: :boolean, default: false, desc: "Print the API's JSON instead of a table"
       def stale
         body = api_get("speakers/stale", months: options[:months], limit: options[:limit], group: options[:group])
@@ -25,8 +30,8 @@ module Edify
         speakers = body.fetch("speakers")
         return say("Nobody to list.") if speakers.empty?
 
-        rows = speakers.map { |s| [s["name"], s["gender"], s["group"], s["last_talk_date"] || "never"] }
-        say Table.render(%w[NAME GENDER GROUP LAST_TALK], rows)
+        rows = speakers.map { |s| [s["name"], s["gender"], s["group"], s["band"], s["last_talk_date"] || "never"] }
+        say Table.render(%w[NAME GENDER GROUP BAND LAST_TALK], rows)
       end
 
       private
