@@ -5,10 +5,10 @@ RSpec.describe Edify::Commands::Members do
     {
       query: "jane smith", limit: 25,
       members: [
-        { name: "Smith, Jane", gender: "female", group: "adult", paused_until: "2027-06-30",
+        { name: "Smith, Jane", gender: "female", group: "adult", band: "40s", paused_until: "2027-06-30",
           paused_on: "2026-12-01", paused_by: "Bishop Young" },
-        { name: "Smithson, Jane Ann", gender: "female", group: "youth", paused_until: nil, paused_on: nil,
-          paused_by: nil },
+        { name: "Smithson, Jane Ann", gender: "female", group: "youth", band: "messengers_of_hope", paused_until: nil,
+          paused_on: nil, paused_by: nil },
       ]
     }
   end
@@ -24,9 +24,9 @@ RSpec.describe Edify::Commands::Members do
 
       expect([status, err]).to eq([0, ""])
       expect(out).to eq(<<~TABLE)
-        NAME                GENDER  GROUP  PAUSED_UNTIL
-        Smith, Jane         female  adult  2027-06-30
-        Smithson, Jane Ann  female  youth
+        NAME                GENDER  GROUP  BAND                PAUSED_UNTIL
+        Smith, Jane         female  adult  40s                 2027-06-30
+        Smithson, Jane Ann  female  youth  messengers_of_hope
       TABLE
     end
 
