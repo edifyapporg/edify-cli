@@ -5,8 +5,8 @@ RSpec.describe Edify::Commands::Speakers do
     {
       months: 12, group: nil, spoken_before: "2025-11-23",
       speakers: [
-        { name: "Doe, Jane", gender: "female", group: "adult", last_talk_date: nil },
-        { name: "Roe, Samuel", gender: "male", group: "youth", last_talk_date: "2024-06-02" },
+        { name: "Doe, Jane", gender: "female", group: "adult", band: "70s", last_talk_date: nil },
+        { name: "Roe, Samuel", gender: "male", group: "youth", band: "deacons", last_talk_date: "2024-06-02" },
       ]
     }
   end
@@ -23,9 +23,9 @@ RSpec.describe Edify::Commands::Speakers do
       expect([status, err]).to eq([0, ""])
       expect(out).to eq(<<~TABLE)
         Not spoken since 2025-11-23, the last 12 months:
-        NAME         GENDER  GROUP  LAST_TALK
-        Doe, Jane    female  adult  never
-        Roe, Samuel  male    youth  2024-06-02
+        NAME         GENDER  GROUP  BAND     LAST_TALK
+        Doe, Jane    female  adult  70s      never
+        Roe, Samuel  male    youth  deacons  2024-06-02
       TABLE
     end
 
@@ -48,11 +48,26 @@ RSpec.describe Edify::Commands::Speakers do
       expect(JSON.parse(out)).to eq(JSON.parse(body.to_json))
     end
 
-    it "rejects an unknown group before calling the API" do
-      _out, err, status = run_cli("speakers", "stale", "--group", "child")
+    it "passes bands, several separated by commas, through to Edify" do
+      stub_request(:get, "#{endpoint}?group=deacons,70s")
+        .to_return(status: 200, body: body.merge(group: "deacons,70s").to_json)
 
-      expect(status).to eq(1)
-      expect(err).to include("Expected '--group' to be one of primary, youth, adult")
+      out, _err, status = run_cli("speakers", "stale", "--group", "deacons,70s")
+
+      expect(status).to eq(0)
+      expect(out.lines.first).to eq("Not spoken since 2025-11-23, the last 12 months (deacons,70s only):\n")
+    end
+
+    it "leaves checking the group to Edify, and prints its message" do
+      message = "group must be primary, youth or adult; a band: deacons, teachers; or a decade from 30s up, such as 70s."
+      stub_request(:get, "#{endpoint}?group=child").to_return(
+        status: 422, body: { error: { code: "invalid_request", message: message } }.to_json
+      )
+
+      out, err, status = run_cli("speakers", "stale", "--group", "child")
+
+      expect([out, status]).to eq(["", 1])
+      expect(err.strip).to eq(message)
     end
 
     it "prints the API's error message and exits 1" do
