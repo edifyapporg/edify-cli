@@ -4,6 +4,10 @@ All notable changes to edify-cli are recorded here. The format follows [Keep a C
 
 ## [Unreleased]
 
+### Changed
+
+- The `speakers stale` heading joins several groups with "or" and separates the gender with a colon: "(male: deacons or gatherers_of_light only)" instead of "(male, deacons,gatherers_of_light only)" (#56).
+
 ## [0.9.0] - 2026-12-20
 
 ### Added

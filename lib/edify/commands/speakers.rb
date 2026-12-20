@@ -42,9 +42,15 @@ module Edify
       private
 
       def heading(body)
-        filters = [body["gender"], body["group"]].compact
-        only = filters.any? ? " (#{filters.join(', ')} only)" : ""
-        "Not spoken since #{body['spoken_before']}, the last #{body['months']} months#{only}:"
+        "Not spoken since #{body['spoken_before']}, the last #{body['months']} months#{filters(body)}:"
+      end
+
+      # e.g. " (female: deacons or gatherers_of_light only)". The groups are joined with "or", since a member in any
+      # of them is listed.
+      def filters(body)
+        groups = body["group"]&.split(",")&.join(" or ")
+        named = [body["gender"], groups].compact
+        named.empty? ? "" : " (#{named.join(': ')} only)"
       end
     end
   end

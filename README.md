@@ -48,7 +48,7 @@ Members of your unit who have not spoken in sacrament meeting recently, longest-
 
 ```sh
 $ edify speakers stale --months 12 --group deacons,gatherers_of_light
-Not spoken since 2025-11-23, the last 12 months (deacons,gatherers_of_light only):
+Not spoken since 2025-11-23, the last 12 months (deacons or gatherers_of_light only):
 NAME         GENDER  GROUP  BAND                LAST_TALK
 Roe, Samuel  male    youth  deacons             never
 Poe, Ada     female  youth  gatherers_of_light  2024-06-02
