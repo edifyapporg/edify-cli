@@ -4,6 +4,8 @@ All notable changes to edify-cli are recorded here. The format follows [Keep a C
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-20
+
 ### Added
 
 - `edify speakers stale --group` takes age bands as well as age groups: quorums and classes (`deacons`, `gatherers_of_light`, ...), young adults (`young_adults_18_24`, `young_adults_25_29`, `young_adults`) and decades from `30s` up. Several can be given, separated by commas. Edify checks the value, so the CLI no longer limits it to `primary`, `youth` and `adult` (#50).
@@ -95,7 +97,8 @@ All notable changes to edify-cli are recorded here. The format follows [Keep a C
 - `--json` on data commands, `EDIFY_TOKEN` and `EDIFY_URL` overrides, and API errors on stderr with exit status 1 (#2, #3).
 - The login is saved with owner-only permissions, and the token is sent only over HTTPS, except to localhost (#2).
 
-[Unreleased]: https://github.com/edifyapporg/edify-cli/compare/v0.7.1...HEAD
+[Unreleased]: https://github.com/edifyapporg/edify-cli/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/edifyapporg/edify-cli/compare/v0.7.1...v0.8.0
 [0.7.1]: https://github.com/edifyapporg/edify-cli/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/edifyapporg/edify-cli/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/edifyapporg/edify-cli/compare/v0.5.0...v0.6.0
