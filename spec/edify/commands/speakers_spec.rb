@@ -55,7 +55,7 @@ RSpec.describe Edify::Commands::Speakers do
       out, _err, status = run_cli("speakers", "stale", "--group", "deacons,70s")
 
       expect(status).to eq(0)
-      expect(out.lines.first).to eq("Not spoken since 2025-11-23, the last 12 months (deacons,70s only):\n")
+      expect(out.lines.first).to eq("Not spoken since 2025-11-23, the last 12 months (deacons or 70s only):\n")
     end
 
     it "passes --gender through and names it with the group" do
@@ -65,7 +65,18 @@ RSpec.describe Edify::Commands::Speakers do
       out, _err, status = run_cli("speakers", "stale", "--group", "70s", "--gender", "female")
 
       expect(status).to eq(0)
-      expect(out.lines.first).to eq("Not spoken since 2025-11-23, the last 12 months (female, 70s only):\n")
+      expect(out.lines.first).to eq("Not spoken since 2025-11-23, the last 12 months (female: 70s only):\n")
+    end
+
+    it "names the gender with each of several groups" do
+      stub_request(:get, "#{endpoint}?group=deacons,gatherers_of_light&gender=male")
+        .to_return(status: 200, body: body.merge(group: "deacons,gatherers_of_light", gender: "male").to_json)
+
+      out, _err, status = run_cli("speakers", "stale", "--group", "deacons,gatherers_of_light", "--gender", "male")
+
+      expect(status).to eq(0)
+      expect(out.lines.first)
+        .to eq("Not spoken since 2025-11-23, the last 12 months (male: deacons or gatherers_of_light only):\n")
     end
 
     it "names the gender alone when no group is given" do
