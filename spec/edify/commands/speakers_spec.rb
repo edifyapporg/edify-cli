@@ -3,7 +3,7 @@ RSpec.describe Edify::Commands::Speakers do
   let(:endpoint) { "#{url}/api/v1/speakers/stale" }
   let(:body) do
     {
-      months: 12, group: nil, spoken_before: "2025-11-23",
+      months: 12, group: nil, gender: nil, spoken_before: "2025-11-23",
       speakers: [
         { name: "Doe, Jane", gender: "female", group: "adult", band: "70s", last_talk_date: nil },
         { name: "Roe, Samuel", gender: "male", group: "youth", band: "deacons", last_talk_date: "2024-06-02" },
@@ -56,6 +56,36 @@ RSpec.describe Edify::Commands::Speakers do
 
       expect(status).to eq(0)
       expect(out.lines.first).to eq("Not spoken since 2025-11-23, the last 12 months (deacons,70s only):\n")
+    end
+
+    it "passes --gender through and names it with the group" do
+      stub_request(:get, "#{endpoint}?group=70s&gender=female")
+        .to_return(status: 200, body: body.merge(group: "70s", gender: "female").to_json)
+
+      out, _err, status = run_cli("speakers", "stale", "--group", "70s", "--gender", "female")
+
+      expect(status).to eq(0)
+      expect(out.lines.first).to eq("Not spoken since 2025-11-23, the last 12 months (female, 70s only):\n")
+    end
+
+    it "names the gender alone when no group is given" do
+      stub_request(:get, "#{endpoint}?gender=male").to_return(status: 200, body: body.merge(gender: "male").to_json)
+
+      out, _err, status = run_cli("speakers", "stale", "--gender", "male")
+
+      expect(status).to eq(0)
+      expect(out.lines.first).to eq("Not spoken since 2025-11-23, the last 12 months (male only):\n")
+    end
+
+    it "leaves checking the gender to Edify, and prints its message" do
+      stub_request(:get, "#{endpoint}?gender=f").to_return(
+        status: 422, body: { error: { code: "invalid_request", message: "gender must be male or female." } }.to_json
+      )
+
+      out, err, status = run_cli("speakers", "stale", "--gender", "f")
+
+      expect([out, status]).to eq(["", 1])
+      expect(err.strip).to eq("gender must be male or female.")
     end
 
     it "leaves checking the group to Edify, and prints its message" do
