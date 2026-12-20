@@ -4,6 +4,10 @@ All notable changes to edify-cli are recorded here. The format follows [Keep a C
 
 ## [Unreleased]
 
+### Added
+
+- `edify speakers stale --gender male|female` lists only members of that gender, with or without `--group`, before `--limit` applies. The heading names it, e.g. "(female, 70s only)" (#53).
+
 ## [0.8.0] - 2026-12-20
 
 ### Added

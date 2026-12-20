@@ -59,6 +59,7 @@ Poe, Ada     female  youth  gatherers_of_light  2024-06-02
 | `--months N` | How many months counts as stale, 1 to 120 (default 12) |
 | `--limit N` | Most members to list, 1 to 200 (default 25) |
 | `--group G` | Only these age groups or bands, separated by commas (see below) |
+| `--gender G` | Only `male` or `female` members, with or without `--group` |
 | `--json` | Print the API's JSON instead of a table |
 
 `--group` takes any of these, or several separated by commas:
@@ -67,6 +68,8 @@ Poe, Ada     female  youth  gatherers_of_light  2024-06-02
 - a quorum or class: `deacons`, `teachers`, `priests`, `builders_of_faith`, `messengers_of_hope` or `gatherers_of_light`
 - young adults: `young_adults_18_24`, `young_adults_25_29`, or `young_adults` for both
 - a decade from `30s` up, such as `70s`
+
+`--gender` narrows whatever `--group` returns before `--limit` applies, so `edify speakers stale --group 70s --gender female` finds sisters in their 70s even where many brothers that age have waited longer.
 
 Youth bands go by the age a member turns this year, and members become adults on June 1 of the year they turn 18. `BAND` shows each member's band: a quorum or class, a young adult band, or a decade. Edify checks `--group`, and an unknown value is refused with a message listing the values it accepts.
 
